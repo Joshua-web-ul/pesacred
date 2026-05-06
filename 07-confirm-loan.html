@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PesaCred – Confirm Loan</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --green: #1a8c3c; --green-dark: #136b2e; --green-light: #e8f5ec;
+    --white: #fff; --text-dark: #0d1f14; --text-mid: #3d5a47;
+    --text-light: #7a9485; --border: #d4e8da; --bg: #f4faf6;
+    --gold: #f59e0b; --red: #ef4444;
+  }
+  body { font-family: 'Outfit', sans-serif; background: #e8ede9; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+  .phone { width: 390px; height: 844px; background: var(--bg); border-radius: 44px; box-shadow: 0 32px 80px rgba(26,140,60,0.18), 0 8px 24px rgba(0,0,0,0.10); overflow: hidden; position: relative; display: flex; flex-direction: column; }
+
+  .status-bar { height: 54px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 24px 10px; flex-shrink: 0; background: white; }
+  .status-time { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+
+  .nav-bar { background: white; display: flex; align-items: center; padding: 4px 20px 16px; gap: 12px; border-bottom: 1px solid var(--border); }
+  .back-btn { width: 38px; height: 38px; border-radius: 12px; background: var(--green-light); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .nav-title { font-size: 17px; font-weight: 700; color: var(--text-dark); }
+
+  .scroll-area { flex: 1; overflow-y: auto; scrollbar-width: none; padding: 20px 20px 100px; }
+  .scroll-area::-webkit-scrollbar { display: none; }
+
+  /* Screen management */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Cards */
+  .card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--green-light); }
+  .row:last-child { border-bottom: none; }
+  .row-label { font-size: 14px; color: var(--text-mid); }
+  .row-value { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+  .row-value.green { color: var(--green); }
+
+  /* Warning box */
+  .warning-box { background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 14px; padding: 14px 16px; display: flex; gap: 10px; align-items: flex-start; margin-bottom: 16px; }
+  .warning-text { font-size: 13px; color: #92400e; line-height: 1.5; }
+
+  /* Payment method selector */
+  .method-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--green-light); border-radius: 14px; cursor: pointer; border: 2px solid var(--green); }
+  .method-left { display: flex; align-items: center; gap: 12px; }
+  .method-logo { width: 40px; height: 28px; background: #e63946; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .method-logo-text { font-size: 9px; font-weight: 800; color: white; letter-spacing: -0.5px; }
+  .method-name { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+  .method-sub { font-size: 12px; color: var(--text-light); }
+
+  /* Info items */
+  .info-item { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+  .info-bullet { width: 20px; height: 20px; background: var(--green-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .info-bullet svg { width: 11px; height: 11px; }
+  .info-text { font-size: 13px; color: var(--text-mid); line-height: 1.5; }
+
+  /* Processing animation */
+  .processing-wrap { display: flex; flex-direction: column; align-items: center; padding: 40px 20px; gap: 20px; }
+  .ring-loader { width: 100px; height: 100px; border-radius: 50%; border: 6px solid var(--border); border-top-color: var(--green); animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .process-title { font-size: 22px; font-weight: 700; color: var(--text-dark); text-align: center; }
+  .process-sub { font-size: 14px; color: var(--text-light); text-align: center; }
+  .progress-bar { width: 100%; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 99px; animation: progressGrow 3s ease forwards; }
+  @keyframes progressGrow { from { width: 10%; } to { width: 100%; } }
+
+  /* Success / approved screens */
+  .centered-screen { display: flex; flex-direction: column; align-items: center; padding: 40px 24px; gap: 0; }
+  .success-circle { width: 100px; height: 100px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 40px rgba(26,140,60,0.4); margin-bottom: 24px; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+  .confetti { font-size: 40px; margin-bottom: 12px; animation: fadeDown 0.6s ease 0.3s both; }
+  @keyframes fadeDown { from { transform: translateY(-16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .success-title { font-size: 26px; font-weight: 800; color: var(--text-dark); text-align: center; margin-bottom: 10px; }
+  .success-sub { font-size: 15px; color: var(--text-light); text-align: center; line-height: 1.6; margin-bottom: 28px; }
+  .disbursed-amount { font-size: 42px; font-weight: 800; color: var(--green); letter-spacing: -1.5px; margin-bottom: 4px; }
+  .disbursed-label { font-size: 13px; color: var(--text-light); margin-bottom: 28px; }
+
+  /* Transaction receipt */
+  .receipt { width: 100%; background: var(--green-light); border-radius: 16px; padding: 16px; margin-bottom: 20px; }
+  .receipt-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(26,140,60,0.1); }
+  .receipt-row:last-child { border-bottom: none; }
+  .receipt-label { font-size: 13px; color: var(--text-mid); }
+  .receipt-value { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+
+  /* Bottom CTA */
+  .bottom-cta { position: absolute; bottom: 0; left: 0; right: 0; background: white; padding: 16px 20px 28px; border-top: 1px solid var(--border); box-shadow: 0 -8px 24px rgba(0,0,0,0.08); }
+  .btn-primary { width: 100%; height: 54px; background: linear-gradient(135deg, var(--green-dark), var(--green)); color: white; border: none; border-radius: 16px; font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 24px rgba(26,140,60,0.35); transition: transform 0.15s; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary { width: 100%; height: 48px; background: transparent; color: var(--green); border: 2px solid var(--green); border-radius: 14px; font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+
+  .txn-id { font-size: 13px; color: var(--text-light); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar">
+    <span class="status-time" id="statusTime">9:41</span>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#0d1f14"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#0d1f14"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+    </div>
+  </div>
+
+  <div class="nav-bar" id="navBar">
+    <button class="back-btn" id="backBtn" onclick="goBack()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <span class="nav-title" id="navTitle">Confirm Loan Details</span>
+  </div>
+
+  <div class="scroll-area" id="scrollArea">
+
+    <!-- SCREEN 1: Confirm -->
+    <div class="screen active" id="screen-confirm">
+      <p style="font-size:14px;color:var(--text-light);margin-bottom:16px;">Please confirm your loan details</p>
+
+      <div class="card">
+        <div class="row"><span class="row-label">Loan Amount</span><span class="row-value">KES 10,000</span></div>
+        <div class="row"><span class="row-label">Processing Fee (5%)</span><span class="row-value">KES 500</span></div>
+        <div class="row"><span class="row-label">You Will Receive</span><span class="row-value green">KES 9,500</span></div>
+        <div class="row"><span class="row-label">Loan Term</span><span class="row-value">14 Days</span></div>
+        <div class="row"><span class="row-label">Repayment Date</span><span class="row-value">24 May 2024</span></div>
+        <div class="row"><span class="row-label">Total Repayment</span><span class="row-value">KES 10,500</span></div>
+      </div>
+
+      <div class="warning-box">
+        <span style="font-size:20px;flex-shrink:0;">⚠️</span>
+        <div class="warning-text">A processing fee of 5% will be charged upfront. This fee is <strong>non-refundable</strong>.</div>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: Processing Fee -->
+    <div class="screen" id="screen-fee">
+      <p style="font-size:14px;color:var(--text-mid);margin-bottom:20px;">To complete your loan, please pay the processing fee upfront.</p>
+
+      <div class="card">
+        <p class="card-title">Processing Fee</p>
+        <div style="text-align:center;padding:12px 0;">
+          <div style="font-size:38px;font-weight:800;color:var(--text-dark);letter-spacing:-1px;">KES 500</div>
+          <div style="font-size:13px;color:var(--text-light);margin-top:4px;">5% of KES 10,000</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="card-title">Payment Method</p>
+        <div class="method-row">
+          <div class="method-left">
+            <div class="method-logo"><span class="method-logo-text">M-PESA</span></div>
+            <div>
+              <div class="method-name">M-Pesa (STK Push)</div>
+              <div class="method-sub">Pay via your M-Pesa number</div>
+            </div>
+          </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="card-title">How it works</p>
+        <div class="info-item">
+          <div class="info-bullet"><svg viewBox="0 0 24 24" fill="#1a8c3c"><circle cx="12" cy="12" r="10"/><text x="8" y="16" font-size="11" fill="white" font-weight="700">1</text></svg></div>
+          <div class="info-text">You will be asked to enter your M-Pesa PIN on the next screen.</div>
+        </div>
+        <div class="info-item">
+          <div class="info-bullet"><svg viewBox="0 0 24 24" fill="#1a8c3c"><circle cx="12" cy="12" r="10"/><text x="8" y="16" font-size="11" fill="white" font-weight="700">2</text></svg></div>
+          <div class="info-text">After successful payment, your loan will be processed instantly.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: STK Push -->
+    <div class="screen" id="screen-stk">
+      <div style="display:flex;flex-direction:column;align-items:center;padding:20px 0 0;">
+        <div style="width:80px;height:80px;background:var(--green-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:20px;">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+            <rect x="5" y="2" width="14" height="20" rx="3" stroke="#1a8c3c" stroke-width="2"/>
+            <circle cx="12" cy="17" r="1.5" fill="#1a8c3c"/>
+            <line x1="9" y1="6" x2="15" y2="6" stroke="#1a8c3c" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <!-- Arrows -->
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:28px;">
+          <div style="width:44px;height:44px;background:#e63946;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+            <span style="font-size:10px;font-weight:800;color:white;">M-PESA</span>
+          </div>
+          <svg width="32" height="20" viewBox="0 0 32 20" fill="none">
+            <path d="M0 10 H28 M22 4 L28 10 L22 16" stroke="#1a8c3c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div style="width:44px;height:44px;background:var(--green);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+            <span style="font-size:9px;font-weight:800;color:white;letter-spacing:-0.5px;">PESA<br>CRED</span>
+          </div>
+        </div>
+
+        <h3 style="font-size:22px;font-weight:700;color:var(--text-dark);margin-bottom:10px;">Complete Payment</h3>
+        <p style="font-size:14px;color:var(--text-light);text-align:center;margin-bottom:6px;">We will send a payment request to<br>your phone number</p>
+        <p style="font-size:16px;font-weight:700;color:var(--text-dark);margin-bottom:4px;">+254 712 345 678</p>
+        <p style="font-size:13px;color:var(--text-light);margin-bottom:24px;">Amount to Pay</p>
+        <div style="font-size:42px;font-weight:800;color:var(--green);letter-spacing:-1.5px;margin-bottom:28px;">KES 500</div>
+        <p style="font-size:13px;color:var(--text-light);text-align:center;">Please enter your M-Pesa PIN on your phone to complete the payment.</p>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: Processing Payment -->
+    <div class="screen" id="screen-processing">
+      <div class="processing-wrap">
+        <div class="ring-loader"></div>
+        <h3 class="process-title">Processing Payment</h3>
+        <p class="process-sub">Please wait while we confirm your payment...</p>
+        <div class="progress-bar" style="width:100%;">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <p style="font-size:12px;color:var(--text-light);">Do not close this screen</p>
+      </div>
+    </div>
+
+    <!-- SCREEN 5: Payment Successful -->
+    <div class="screen" id="screen-paid">
+      <div class="centered-screen">
+        <div class="success-circle">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h3 class="success-title">Payment Successful!</h3>
+        <p class="success-sub">You have paid the processing fee of<br><strong style="color:var(--green);">KES 500</strong> successfully.</p>
+
+        <div class="receipt">
+          <div class="receipt-row"><span class="receipt-label">Transaction ID</span><span class="receipt-value txn-id">TXN8392010203</span></div>
+          <div class="receipt-row"><span class="receipt-label">Paid Amount</span><span class="receipt-value">KES 500</span></div>
+          <div class="receipt-row"><span class="receipt-label">Paid On</span><span class="receipt-value">10 May 2024, 10:30 AM</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 6: Loan Approved & Disbursed -->
+    <div class="screen" id="screen-approved">
+      <div class="centered-screen">
+        <div class="confetti">🎉</div>
+        <div class="success-circle" style="margin-bottom:20px;">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h3 class="success-title">Congratulations!</h3>
+        <p class="success-sub">Your loan has been approved and sent to your account.</p>
+        <div class="disbursed-amount">KES 9,500</div>
+        <div class="disbursed-label">via M-Pesa</div>
+
+        <div class="receipt">
+          <div class="receipt-row"><span class="receipt-label">Loan Amount</span><span class="receipt-value">KES 10,000</span></div>
+          <div class="receipt-row"><span class="receipt-label">Repayment Date</span><span class="receipt-value">24 May 2024</span></div>
+          <div class="receipt-row"><span class="receipt-label">Total Repayment</span><span class="receipt-value">KES 10,500</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end scroll area -->
+
+  <!-- Bottom CTA -->
+  <div class="bottom-cta" id="bottomCta">
+    <button class="btn-primary" id="mainBtn" onclick="handleMainAction()">Continue to Payment</button>
+    <button class="btn-secondary" id="cancelBtn" onclick="handleCancel()" style="display:none;">Cancel</button>
+  </div>
+</div>
+
+<script>
+const screens = ['confirm','fee','stk','processing','paid','approved'];
+const titles = ['Confirm Loan Details','Processing Fee Payment','STK Push (Payment)','Processing Payment','Payment Successful','Loan Approved & Disbursed'];
+const btnLabels = ['Continue to Payment','Pay KES 500','Confirm & Pay','—','Continue','View Loan Details'];
+let currentStep = 0;
+
+function showScreen(step) {
+  screens.forEach((s, i) => {
+    document.getElementById('screen-' + s).classList.toggle('active', i === step);
+  });
+  document.getElementById('navTitle').textContent = titles[step];
+  document.getElementById('mainBtn').textContent = btnLabels[step];
+
+  const cancelBtn = document.getElementById('cancelBtn');
+  cancelBtn.style.display = step === 2 ? 'block' : 'none';
+
+  if (step === 3) {
+    document.getElementById('mainBtn').style.display = 'none';
+    setTimeout(() => goToStep(4), 3500);
+  } else {
+    document.getElementById('mainBtn').style.display = 'block';
+  }
+
+  if (step >= 4) {
+    document.getElementById('navBar').style.display = 'none';
+  }
+}
+
+function goToStep(step) {
+  currentStep = step;
+  showScreen(step);
+}
+
+function handleMainAction() {
+  if (currentStep === 4) {
+    goToStep(5);
+    return;
+  }
+  if (currentStep === 5) {
+    window.location.href = '05-dashboard.html';
+    return;
+  }
+  goToStep(currentStep + 1);
+}
+
+function handleCancel() {
+  goToStep(1);
+}
+
+function goBack() {
+  if (currentStep > 0) goToStep(currentStep - 1);
+  else window.location.href = '06-apply-loan.html';
+}
+
+// Load loan data from session
+const loan = JSON.parse(sessionStorage.getItem('pesacred_loan') || '{}');
+// Could populate dynamic values here
+
+showScreen(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PesaCred – Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --green:#1a8c3c; --green-dark:#136b2e; --green-light:#e8f5ec;
+    --green-mid:#2db558; --white:#fff; --text-dark:#0d1f14;
+    --text-mid:#3d5a47; --text-light:#7a9485; --border:#e2e8e4;
+    --bg:#f4faf6; --sidebar:#0d1f14; --red:#ef4444; --gold:#f59e0b;
+    --blue:#3b82f6; --purple:#8b5cf6;
+    --sidebar-w:220px;
+  }
+  body { font-family:'Outfit',sans-serif; background:var(--bg); display:flex; min-height:100vh; color:var(--text-dark); }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    width:var(--sidebar-w); background:var(--sidebar);
+    display:flex; flex-direction:column;
+    position:fixed; top:0; left:0; bottom:0; z-index:100;
+    transition:transform 0.3s;
+  }
+  .sidebar-logo {
+    padding:24px 20px 20px;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+    display:flex; align-items:center; gap:10px;
+  }
+  .logo-mark { width:36px; height:36px; background:var(--green); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:800; color:white; flex-shrink:0; }
+  .logo-text { font-size:18px; font-weight:800; color:white; letter-spacing:-0.5px; }
+  .logo-text span { color:var(--green-mid); }
+  .admin-tag { font-size:10px; font-weight:600; color:rgba(255,255,255,0.4); letter-spacing:1.5px; text-transform:uppercase; }
+
+  .sidebar-nav { flex:1; padding:16px 12px; overflow-y:auto; scrollbar-width:none; }
+  .sidebar-nav::-webkit-scrollbar { display:none; }
+  .nav-section-label { font-size:10px; font-weight:600; color:rgba(255,255,255,0.3); text-transform:uppercase; letter-spacing:1.5px; padding:8px 8px 6px; margin-top:8px; }
+  .nav-link {
+    display:flex; align-items:center; gap:10px;
+    padding:10px 12px; border-radius:10px; margin-bottom:2px;
+    cursor:pointer; transition:all 0.2s; color:rgba(255,255,255,0.6);
+    font-size:14px; font-weight:500; border:none; background:none; width:100%; text-align:left; font-family:'Outfit',sans-serif;
+  }
+  .nav-link:hover { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.9); }
+  .nav-link.active { background:var(--green); color:white; font-weight:600; box-shadow:0 4px 12px rgba(26,140,60,0.4); }
+  .nav-link svg { width:18px; height:18px; flex-shrink:0; }
+  .nav-badge { margin-left:auto; background:var(--red); color:white; border-radius:99px; font-size:10px; font-weight:700; padding:2px 7px; }
+  .nav-badge.gold { background:var(--gold); color:white; }
+
+  .sidebar-footer { padding:16px 12px; border-top:1px solid rgba(255,255,255,0.08); }
+  .admin-user { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; }
+  .admin-avatar { width:34px; height:34px; border-radius:10px; background:var(--green); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:white; flex-shrink:0; }
+  .admin-info { flex:1; }
+  .admin-name { font-size:13px; font-weight:600; color:rgba(255,255,255,0.9); }
+  .admin-role { font-size:11px; color:rgba(255,255,255,0.4); }
+
+  /* ===== MAIN CONTENT ===== */
+  .main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; min-height:100vh; }
+
+  /* Top bar */
+  .topbar {
+    height:64px; background:white; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 28px; position:sticky; top:0; z-index:50;
+    box-shadow:0 1px 8px rgba(0,0,0,0.05);
+  }
+  .topbar-left { display:flex; align-items:center; gap:16px; }
+  .page-title { font-size:18px; font-weight:700; color:var(--text-dark); }
+  .breadcrumb { font-size:13px; color:var(--text-light); }
+  .topbar-right { display:flex; align-items:center; gap:12px; }
+  .topbar-btn { width:38px; height:38px; border-radius:10px; border:1.5px solid var(--border); background:white; display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative; transition:border-color 0.2s; }
+  .topbar-btn:hover { border-color:var(--green); }
+  .notif-badge { position:absolute; top:6px; right:6px; width:8px; height:8px; background:var(--red); border-radius:50%; border:2px solid white; }
+  .search-box { display:flex; align-items:center; gap:8px; background:var(--bg); border:1.5px solid var(--border); border-radius:10px; padding:8px 14px; width:240px; }
+  .search-box input { background:none; border:none; outline:none; font-family:'Outfit',sans-serif; font-size:14px; color:var(--text-dark); width:100%; }
+  .search-box input::placeholder { color:var(--text-light); }
+
+  /* Content area */
+  .content { padding:28px; flex:1; }
+  .screen { display:none; }
+  .screen.active { display:block; }
+
+  /* ===== STAT CARDS ===== */
+  .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+  .stat-card {
+    background:white; border-radius:16px; padding:20px;
+    border:1px solid var(--border);
+    box-shadow:0 1px 4px rgba(0,0,0,0.04);
+    transition:box-shadow 0.2s;
+  }
+  .stat-card:hover { box-shadow:0 4px 16px rgba(0,0,0,0.08); }
+  .stat-card-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; }
+  .stat-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; }
+  .stat-trend { font-size:12px; font-weight:600; display:flex; align-items:center; gap:3px; }
+  .stat-trend.up { color:var(--green); }
+  .stat-trend.down { color:var(--red); }
+  .stat-value { font-size:26px; font-weight:800; color:var(--text-dark); letter-spacing:-0.5px; margin-bottom:4px; }
+  .stat-label { font-size:13px; color:var(--text-light); }
+
+  /* ===== TABLES ===== */
+  .table-card { background:white; border-radius:16px; border:1px solid var(--border); overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,0.04); margin-bottom:20px; }
+  .table-header { padding:16px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); }
+  .table-title { font-size:15px; font-weight:700; color:var(--text-dark); }
+  .table-actions { display:flex; gap:8px; }
+  .btn-sm {
+    height:34px; padding:0 14px; border-radius:8px;
+    font-family:'Outfit',sans-serif; font-size:13px; font-weight:600;
+    cursor:pointer; border:none; transition:all 0.15s;
+  }
+  .btn-sm.primary { background:var(--green); color:white; }
+  .btn-sm.primary:hover { background:var(--green-dark); }
+  .btn-sm.outline { background:white; color:var(--text-mid); border:1.5px solid var(--border); }
+  .btn-sm.outline:hover { border-color:var(--green); color:var(--green); }
+  .btn-sm.danger { background:#fee2e2; color:var(--red); }
+  .btn-sm.warning { background:#fef3c7; color:#d97706; }
+  .btn-sm.success { background:var(--green-light); color:var(--green); }
+
+  table { width:100%; border-collapse:collapse; }
+  thead tr { background:var(--bg); }
+  th { padding:12px 20px; text-align:left; font-size:12px; font-weight:600; color:var(--text-light); text-transform:uppercase; letter-spacing:0.8px; white-space:nowrap; }
+  td { padding:14px 20px; font-size:14px; color:var(--text-dark); border-bottom:1px solid var(--border); vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:#fafcfb; }
+
+  .badge { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:99px; font-size:11px; font-weight:600; white-space:nowrap; }
+  .badge::before { content:''; width:6px; height:6px; border-radius:50%; }
+  .badge-active { background:var(--green-light); color:var(--green); }
+  .badge-active::before { background:var(--green); }
+  .badge-completed { background:#e0f2fe; color:#0369a1; }
+  .badge-completed::before { background:#0369a1; }
+  .badge-defaulted, .badge-failed { background:#fee2e2; color:var(--red); }
+  .badge-defaulted::before, .badge-failed::before { background:var(--red); }
+  .badge-pending { background:#fef3c7; color:#d97706; }
+  .badge-pending::before { background:#d97706; }
+  .badge-success { background:var(--green-light); color:var(--green); }
+  .badge-success::before { background:var(--green); }
+  .badge-suspended { background:#f3f4f6; color:#6b7280; }
+  .badge-suspended::before { background:#6b7280; }
+
+  .action-btns { display:flex; gap:6px; }
+
+  /* Search + filter row */
+  .filter-row { padding:14px 20px; display:flex; gap:10px; border-bottom:1px solid var(--border); background:white; }
+  .filter-input { flex:1; height:36px; border:1.5px solid var(--border); border-radius:8px; padding:0 12px 0 36px; font-family:'Outfit',sans-serif; font-size:13px; color:var(--text-dark); outline:none; background:var(--bg); position:relative; }
+  .filter-input:focus { border-color:var(--green); }
+  .filter-input-wrap { position:relative; flex:1; }
+  .filter-icon { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--text-light); }
+  .filter-select { height:36px; border:1.5px solid var(--border); border-radius:8px; padding:0 10px; font-family:'Outfit',sans-serif; font-size:13px; color:var(--text-mid); background:white; outline:none; cursor:pointer; }
+  .filter-select:focus { border-color:var(--green); }
+
+  /* ===== FRAUD SCREEN ===== */
+  .risk-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:24px; }
+  .risk-card { background:white; border-radius:16px; padding:20px; border:1px solid var(--border); }
+  .risk-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .risk-title { font-size:14px; font-weight:600; color:var(--text-dark); }
+  .risk-score-wrap { display:flex; align-items:center; gap:8px; }
+  .risk-score { font-size:28px; font-weight:800; }
+  .risk-score.low { color:var(--green); }
+  .risk-score.medium { color:var(--gold); }
+  .risk-score.high { color:var(--red); }
+  .risk-bar { height:8px; background:var(--border); border-radius:99px; overflow:hidden; margin-bottom:10px; }
+  .risk-fill { height:100%; border-radius:99px; }
+  .risk-fill.low { background:var(--green); }
+  .risk-fill.medium { background:var(--gold); }
+  .risk-fill.high { background:var(--red); }
+
+  /* ===== AUDIT LOG ===== */
+  .audit-item { padding:14px 20px; display:flex; gap:14px; border-bottom:1px solid var(--border); align-items:flex-start; }
+  .audit-item:last-child { border-bottom:none; }
+  .audit-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+  .audit-dot.green { background:var(--green); }
+  .audit-dot.red { background:var(--red); }
+  .audit-dot.gold { background:var(--gold); }
+  .audit-dot.blue { background:var(--blue); }
+  .audit-text { flex:1; font-size:14px; color:var(--text-dark); line-height:1.5; }
+  .audit-meta { font-size:12px; color:var(--text-light); margin-top:3px; }
+  .audit-time { font-size:12px; color:var(--text-light); white-space:nowrap; flex-shrink:0; }
+
+  /* ===== CHARTS placeholder ===== */
+  .chart-area { background:var(--bg); border-radius:12px; height:200px; display:flex; align-items:center; justify-content:center; color:var(--text-light); font-size:14px; border:2px dashed var(--border); }
+
+  /* Grid layouts */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .three-col { display:grid; grid-template-columns:2fr 1fr; gap:16px; }
+
+  /* Page header */
+  .page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+  .page-header-title { font-size:22px; font-weight:800; color:var(--text-dark); }
+  .page-header-sub { font-size:14px; color:var(--text-light); margin-top:2px; }
+
+  /* Settings */
+  .settings-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .settings-card { background:white; border-radius:16px; padding:24px; border:1px solid var(--border); }
+  .settings-title { font-size:15px; font-weight:700; color:var(--text-dark); margin-bottom:20px; display:flex; align-items:center; gap:8px; }
+  .settings-row { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); }
+  .settings-row:last-child { border-bottom:none; }
+  .settings-label { font-size:14px; color:var(--text-mid); }
+  .settings-value { font-size:14px; font-weight:600; color:var(--text-dark); }
+  .toggle { width:44px; height:24px; background:var(--green); border-radius:99px; cursor:pointer; position:relative; border:none; }
+  .toggle::after { content:''; width:18px; height:18px; background:white; border-radius:50%; position:absolute; top:3px; right:3px; transition:right 0.2s; box-shadow:0 1px 4px rgba(0,0,0,0.2); }
+  .toggle.off { background:var(--border); }
+  .toggle.off::after { right:unset; left:3px; }
+  .settings-input { height:36px; border:1.5px solid var(--border); border-radius:8px; padding:0 12px; font-family:'Outfit',sans-serif; font-size:14px; color:var(--text-dark); outline:none; width:120px; text-align:right; }
+  .settings-input:focus { border-color:var(--green); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width:1100px) {
+    .stats-grid { grid-template-columns:1fr 1fr; }
+    .risk-grid { grid-template-columns:1fr 1fr; }
+    .settings-grid { grid-template-columns:1fr; }
+    .two-col { grid-template-columns:1fr; }
+    .three-col { grid-template-columns:1fr; }
+  }
+
+  /* Pagination */
+  .pagination { display:flex; align-items:center; gap:6px; padding:14px 20px; border-top:1px solid var(--border); }
+  .page-info { font-size:13px; color:var(--text-light); flex:1; }
+  .page-btn { width:32px; height:32px; border-radius:8px; border:1.5px solid var(--border); background:white; font-family:'Outfit',sans-serif; font-size:13px; font-weight:500; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--text-mid); transition:all 0.15s; }
+  .page-btn:hover { border-color:var(--green); color:var(--green); }
+  .page-btn.active { background:var(--green); color:white; border-color:var(--green); }
+
+  /* User detail pill */
+  .user-cell { display:flex; align-items:center; gap:10px; }
+  .user-avatar-sm { width:32px; height:32px; border-radius:8px; background:var(--green-light); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--green); flex-shrink:0; }
+
+  /* Mini chart bars */
+  .mini-chart { display:flex; align-items:flex-end; gap:3px; height:40px; }
+  .mini-bar { flex:1; background:var(--green-light); border-radius:3px 3px 0 0; transition:height 0.3s; }
+  .mini-bar.active { background:var(--green); }
+</style>
+</head>
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">P</div>
+    <div>
+      <div class="logo-text">Pesa<span>Cred</span></div>
+      <div class="admin-tag">Admin Panel</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <button class="nav-link active" onclick="showScreen('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      Dashboard
+    </button>
+
+    <div class="nav-section-label">Management</div>
+    <button class="nav-link" onclick="showScreen('users',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      Users
+    </button>
+    <button class="nav-link" onclick="showScreen('loans',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      Loans
+    </button>
+    <button class="nav-link" onclick="showScreen('repayments',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+      Repayments
+    </button>
+    <button class="nav-link" onclick="showScreen('transactions',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      Transactions
+    </button>
+
+    <div class="nav-section-label">Security</div>
+    <button class="nav-link" onclick="showScreen('fraud',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Fraud Detection
+      <span class="nav-badge gold">3</span>
+    </button>
+    <button class="nav-link" onclick="showScreen('audit',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Audit Logs
+    </button>
+
+    <div class="nav-section-label">System</div>
+    <button class="nav-link" onclick="showScreen('settings',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </button>
+    <button class="nav-link" onclick="window.location.href='02-welcome.html'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="admin-user">
+      <div class="admin-avatar">SA</div>
+      <div class="admin-info">
+        <div class="admin-name">Super Admin</div>
+        <div class="admin-role">admin@pesacred.co.ke</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ===== MAIN ===== -->
+<main class="main">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7a9485" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search users, loans..." id="globalSearch">
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div style="font-size:13px;color:var(--text-light);" id="topbarDate"></div>
+      <button class="topbar-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3d5a47" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <div class="notif-badge"></div>
+      </button>
+      <div style="display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:6px 12px;cursor:pointer;">
+        <div style="width:28px;height:28px;background:var(--green);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;">SA</div>
+        <span style="font-size:13px;font-weight:600;color:var(--text-dark);">Super Admin</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7a9485" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-header-title">Dashboard Overview</div>
+          <div class="page-header-sub">Welcome back, Super Admin · Today is <span id="dashDate"></span></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-sm outline">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="margin-right:5px;"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export Report
+          </button>
+          <button class="btn-sm primary" onclick="showScreen('loans',document.querySelector('.nav-link:nth-child(4)'))">+ New Loan</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-icon" style="background:#e8f5ec;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            </div>
+            <span class="stat-trend up">▲ 12%</span>
+          </div>
+          <div class="stat-value">KES 1.24M</div>
+          <div class="stat-label">Total Loans Issued</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-icon" style="background:#eff6ff;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            </div>
+            <span class="stat-trend up">▲ 8%</span>
+          </div>
+          <div class="stat-value">KES 456K</div>
+          <div class="stat-label">Active Loans</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-icon" style="background:#fce7f3;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            </div>
+            <span class="stat-trend up">▲ 10%</span>
+          </div>
+          <div class="stat-value">1,245</div>
+          <div class="stat-label">Total Users</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-icon" style="background:#e8f5ec;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <span class="stat-trend up" style="color:#1a8c3c;">▲ 4%</span>
+          </div>
+          <div class="stat-value" style="color:var(--green);">92%</div>
+          <div class="stat-label">Repayment Rate</div>
+        </div>
+      </div>
+
+      <!-- Recent loans table -->
+      <div class="three-col">
+        <div>
+          <div class="table-card">
+            <div class="table-header">
+              <span class="table-title">Recent Loans</span>
+              <button class="btn-sm outline" onclick="showScreen('loans', document.querySelectorAll('.nav-link')[2])">View All</button>
+            </div>
+            <table>
+              <thead><tr><th>ID</th><th>User</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody id="recentLoansBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="table-card">
+            <div class="table-header"><span class="table-title">Loan Status</span></div>
+            <div style="padding:20px;">
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span style="color:var(--text-mid);">Active</span><span style="font-weight:700;color:var(--green);">42%</span></div>
+                  <div style="height:8px;background:var(--border);border-radius:99px;overflow:hidden;"><div style="width:42%;height:100%;background:var(--green);border-radius:99px;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span style="color:var(--text-mid);">Completed</span><span style="font-weight:700;color:#0369a1;">45%</span></div>
+                  <div style="height:8px;background:var(--border);border-radius:99px;overflow:hidden;"><div style="width:45%;height:100%;background:#0369a1;border-radius:99px;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span style="color:var(--text-mid);">Defaulted</span><span style="font-weight:700;color:var(--red);">8%</span></div>
+                  <div style="height:8px;background:var(--border);border-radius:99px;overflow:hidden;"><div style="width:8%;height:100%;background:var(--red);border-radius:99px;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span style="color:var(--text-mid);">Pending</span><span style="font-weight:700;color:var(--gold);">5%</span></div>
+                  <div style="height:8px;background:var(--border);border-radius:99px;overflow:hidden;"><div style="width:5%;height:100%;background:var(--gold);border-radius:99px;"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== USERS ===== -->
+    <div class="screen" id="screen-users">
+      <div class="page-header">
+        <div><div class="page-header-title">User Management</div><div class="page-header-sub">Manage all registered users</div></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-sm outline">Export CSV</button>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="filter-row">
+          <div class="filter-input-wrap">
+            <svg class="filter-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="filter-input" type="text" placeholder="Search user..." oninput="filterTable('usersBody', this.value)">
+          </div>
+          <select class="filter-select">
+            <option>All Status</option>
+            <option>Active</option>
+            <option>Suspended</option>
+          </select>
+        </div>
+        <table>
+          <thead><tr><th>User</th><th>Email</th><th>Phone</th><th>Loans</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+        <div class="pagination">
+          <span class="page-info">Showing 1–5 of 1,245 users</span>
+          <button class="page-btn">‹</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <button class="page-btn">›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LOANS ===== -->
+    <div class="screen" id="screen-loans">
+      <div class="page-header">
+        <div><div class="page-header-title">Loan Management</div><div class="page-header-sub">Review and manage all loan applications</div></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-sm outline">Export CSV</button>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="filter-row">
+          <div class="filter-input-wrap">
+            <svg class="filter-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="filter-input" type="text" placeholder="Search loan ID or user..." oninput="filterTable('loansBody', this.value)">
+          </div>
+          <select class="filter-select" onchange="filterLoansByStatus(this.value)">
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="completed">Completed</option>
+            <option value="defaulted">Defaulted</option>
+            <option value="pending">Pending</option>
+          </select>
+        </div>
+        <table>
+          <thead><tr><th>Loan ID</th><th>User</th><th>Amount</th><th>Fee</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="loansBody"></tbody>
+        </table>
+        <div class="pagination">
+          <span class="page-info">Showing 1–5 of 50 loans</span>
+          <button class="page-btn">‹</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <button class="page-btn">10</button>
+          <button class="page-btn">›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REPAYMENTS ===== -->
+    <div class="screen" id="screen-repayments">
+      <div class="page-header">
+        <div><div class="page-header-title">Repayment Tracking</div><div class="page-header-sub">Monitor all repayment activity</div></div>
+      </div>
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="stat-card"><div class="stat-card-top"><div class="stat-icon" style="background:#e8f5ec;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="stat-trend up">On Track</span></div><div class="stat-value">KES 890K</div><div class="stat-label">Collected This Month</div></div>
+        <div class="stat-card"><div class="stat-card-top"><div class="stat-icon" style="background:#fef3c7;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><span class="stat-trend" style="color:#d97706;">▼ Due</span></div><div class="stat-value">KES 120K</div><div class="stat-label">Due This Week</div></div>
+        <div class="stat-card"><div class="stat-card-top"><div class="stat-icon" style="background:#fee2e2;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><span class="stat-trend down">▲ 2%</span></div><div class="stat-value">KES 34K</div><div class="stat-label">Overdue</div></div>
+      </div>
+      <div class="table-card">
+        <div class="table-header"><span class="table-title">Repayment History</span><button class="btn-sm outline">Export</button></div>
+        <table>
+          <thead><tr><th>Loan ID</th><th>User</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody id="repaymentsBody"></tbody>
+        </table>
+        <div class="pagination"><span class="page-info">Showing 1–5 of 200 repayments</span><button class="page-btn active">1</button><button class="page-btn">2</button><button class="page-btn">3</button></div>
+      </div>
+    </div>
+
+    <!-- ===== TRANSACTIONS ===== -->
+    <div class="screen" id="screen-transactions">
+      <div class="page-header">
+        <div><div class="page-header-title">Transaction Ledger</div><div class="page-header-sub">All financial transactions</div></div>
+        <button class="btn-sm outline">Export CSV</button>
+      </div>
+      <div class="table-card">
+        <div class="filter-row">
+          <div class="filter-input-wrap">
+            <svg class="filter-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="filter-input" type="text" placeholder="Search transaction ID...">
+          </div>
+          <select class="filter-select"><option>All Types</option><option>Fee Payment</option><option>Loan Disbursement</option><option>Repayment</option><option>Fee Refund</option></select>
+          <select class="filter-select"><option>All Status</option><option>Success</option><option>Failed</option><option>Pending</option></select>
+        </div>
+        <table>
+          <thead><tr><th>Txn ID</th><th>Type</th><th>User</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody id="txnsBody"></tbody>
+        </table>
+        <div class="pagination"><span class="page-info">Showing 1–5 of 200 transactions</span><button class="page-btn active">1</button><button class="page-btn">2</button><button class="page-btn">3</button><button class="page-btn">40</button></div>
+      </div>
+    </div>
+
+    <!-- ===== FRAUD ===== -->
+    <div class="screen" id="screen-fraud">
+      <div class="page-header">
+        <div><div class="page-header-title">Fraud Detection</div><div class="page-header-sub">Monitor and flag suspicious activity</div></div>
+        <button class="btn-sm danger">🚨 3 Flagged Users</button>
+      </div>
+      <div class="risk-grid">
+        <div class="risk-card">
+          <div class="risk-header">
+            <span class="risk-title">Multiple Account Detection</span>
+            <span class="badge badge-pending">3 flagged</span>
+          </div>
+          <div class="risk-score-wrap"><span class="risk-score high">HIGH</span></div>
+          <div class="risk-bar"><div class="risk-fill high" style="width:78%;"></div></div>
+          <div style="font-size:13px;color:var(--text-light);">3 users detected with multiple accounts from same device/IP.</div>
+        </div>
+        <div class="risk-card">
+          <div class="risk-header">
+            <span class="risk-title">Loan Stacking</span>
+            <span class="badge badge-active">1 flagged</span>
+          </div>
+          <div class="risk-score-wrap"><span class="risk-score medium">MED</span></div>
+          <div class="risk-bar"><div class="risk-fill medium" style="width:45%;"></div></div>
+          <div style="font-size:13px;color:var(--text-light);">1 user attempting to hold multiple active loans.</div>
+        </div>
+        <div class="risk-card">
+          <div class="risk-header">
+            <span class="risk-title">Failed Payment Patterns</span>
+            <span class="badge badge-completed">Low</span>
+          </div>
+          <div class="risk-score-wrap"><span class="risk-score low">LOW</span></div>
+          <div class="risk-bar"><div class="risk-fill low" style="width:18%;"></div></div>
+          <div style="font-size:13px;color:var(--text-light);">2 users with repeated failed payment attempts.</div>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-header"><span class="table-title">Flagged Users</span><button class="btn-sm outline">Run Full Scan</button></div>
+        <table>
+          <thead><tr><th>User</th><th>Risk Score</th><th>Reason</th><th>Device</th><th>IP Address</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="fraudBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== AUDIT LOGS ===== -->
+    <div class="screen" id="screen-audit">
+      <div class="page-header">
+        <div><div class="page-header-title">Audit Logs</div><div class="page-header-sub">Complete activity trail</div></div>
+        <button class="btn-sm outline">Export Logs</button>
+      </div>
+      <div class="table-card">
+        <div class="filter-row">
+          <div class="filter-input-wrap">
+            <svg class="filter-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="filter-input" type="text" placeholder="Search logs...">
+          </div>
+          <select class="filter-select"><option>All Actions</option><option>Login</option><option>Loan Approved</option><option>User Suspended</option><option>Payment</option></select>
+          <select class="filter-select"><option>All Actors</option><option>Admin</option><option>System</option><option>User</option></select>
+        </div>
+        <div id="auditLogsList"></div>
+        <div class="pagination"><span class="page-info">Showing 1–10 of 1,200 entries</span><button class="page-btn active">1</button><button class="page-btn">2</button><button class="page-btn">›</button></div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS ===== -->
+    <div class="screen" id="screen-settings">
+      <div class="page-header">
+        <div><div class="page-header-title">System Settings</div><div class="page-header-sub">Configure loan parameters and system rules</div></div>
+        <button class="btn-sm primary" onclick="saveSettings()">Save Changes</button>
+      </div>
+      <div class="settings-grid">
+        <div class="settings-card">
+          <div class="settings-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            Loan Parameters
+          </div>
+          <div class="settings-row"><span class="settings-label">Min Loan Amount (KES)</span><input class="settings-input" value="100"></div>
+          <div class="settings-row"><span class="settings-label">Max Loan Amount (KES)</span><input class="settings-input" value="50,000"></div>
+          <div class="settings-row"><span class="settings-label">Processing Fee (%)</span><input class="settings-input" value="5%"></div>
+          <div class="settings-row"><span class="settings-label">Interest Rate (%)</span><input class="settings-input" value="5%"></div>
+          <div class="settings-row"><span class="settings-label">Max Loan Term (days)</span><input class="settings-input" value="30"></div>
+        </div>
+        <div class="settings-card">
+          <div class="settings-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Security Settings
+          </div>
+          <div class="settings-row"><span class="settings-label">Email OTP Login</span><button class="toggle" onclick="this.classList.toggle('off')"></button></div>
+          <div class="settings-row"><span class="settings-label">Fraud Detection Active</span><button class="toggle" onclick="this.classList.toggle('off')"></button></div>
+          <div class="settings-row"><span class="settings-label">Rate Limiting</span><button class="toggle" onclick="this.classList.toggle('off')"></button></div>
+          <div class="settings-row"><span class="settings-label">IP Tracking</span><button class="toggle" onclick="this.classList.toggle('off')"></button></div>
+          <div class="settings-row"><span class="settings-label">Device Fingerprinting</span><button class="toggle" onclick="this.classList.toggle('off')"></button></div>
+        </div>
+        <div class="settings-card">
+          <div class="settings-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+            Notification Settings
+          </div>
+          <div class="settings-row"><span class="settings-label">Email Notifications</span><button class="toggle" onclick="this.classList.toggle('off')"></button></div>
+          <div class="settings-row"><span class="settings-label">Loan Approval Alerts</span><button class="toggle" onclick="this.classList.toggle('off')"></button></div>
+          <div class="settings-row"><span class="settings-label">Repayment Reminders</span><button class="toggle" onclick="this.classList.toggle('off')"></button></div>
+          <div class="settings-row"><span class="settings-label">Fraud Alerts to Admin</span><button class="toggle" onclick="this.classList.toggle('off')"></button></div>
+        </div>
+        <div class="settings-card">
+          <div class="settings-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            M-Pesa Integration
+          </div>
+          <div class="settings-row"><span class="settings-label">STK Push Active</span><button class="toggle" onclick="this.classList.toggle('off')"></button></div>
+          <div class="settings-row"><span class="settings-label">Paybill Number</span><input class="settings-input" value="123456"></div>
+          <div class="settings-row"><span class="settings-label">Sandbox Mode</span><button class="toggle off" onclick="this.classList.toggle('off')"></button></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</main>
+
+<script>
+// ===== DATA =====
+const loanData = [
+  { id:'LN00124', user:'John Mwangi', amount:'10,000', fee:'500', status:'active', date:'10 May 2024' },
+  { id:'LN00123', user:'Mary Wanjiku', amount:'5,000', fee:'250', status:'completed', date:'09 May 2024' },
+  { id:'LN00122', user:'Peter Koko', amount:'8,000', fee:'400', status:'active', date:'09 May 2024' },
+  { id:'LN00121', user:'Grace Njeri', amount:'3,000', fee:'150', status:'defaulted', date:'08 May 2024' },
+  { id:'LN00120', user:'James Kariuki', amount:'12,000', fee:'600', status:'completed', date:'08 May 2024' },
+];
+const userData = [
+  { name:'John Mwangi', email:'youremail@gmail.com', phone:'712 345 678', loans:2, status:'active' },
+  { name:'Mary Wanjiku', email:'mary@gmail.com', phone:'712 987 654', loans:1, status:'active' },
+  { name:'Peter Koko', email:'peter@gmail.com', phone:'711 123 456', loans:3, status:'active' },
+  { name:'Grace Njeri', email:'grace@gmail.com', phone:'710 555 444', loans:1, status:'suspended' },
+  { name:'James Kariuki', email:'james@gmail.com', phone:'709 222 111', loans:2, status:'active' },
+];
+const txnData = [
+  { id:'TXN8392010203', type:'Fee Payment', user:'John Mwangi', amount:'500', status:'success', date:'10 May 2024' },
+  { id:'TXN8392010202', type:'Loan Disbursement', user:'John Mwangi', amount:'9,500', status:'success', date:'10 May 2024' },
+  { id:'TXN8392010201', type:'Repayment', user:'Mary Wanjiku', amount:'5,000', status:'success', date:'09 May 2024' },
+  { id:'TXN8392010200', type:'Repayment', user:'Peter Koko', amount:'8,000', status:'failed', date:'08 May 2024' },
+  { id:'TXN8392010199', type:'Fee Refund', user:'Grace Njeri', amount:'150', status:'success', date:'08 May 2024' },
+];
+const fraudData = [
+  { name:'Grace Njeri', score:85, reason:'Multiple accounts', device:'Android · Chrome', ip:'41.90.12.45', status:'flagged' },
+  { name:'Ali Hassan', score:72, reason:'Loan stacking', device:'iOS · Safari', ip:'41.89.200.10', status:'flagged' },
+  { name:'Loise Wafula', score:61, reason:'Failed payments ×5', device:'Android · App', ip:'197.232.5.88', status:'review' },
+];
+const auditData = [
+  { dot:'green', text:'Admin approved loan <strong>LN00124</strong> for John Mwangi (KES 10,000)', who:'Admin · Super Admin', time:'10 May 2024, 10:32 AM' },
+  { dot:'blue', text:'User <strong>Mary Wanjiku</strong> registered successfully', who:'System', time:'10 May 2024, 09:15 AM' },
+  { dot:'red', text:'User <strong>Grace Njeri</strong> suspended — fraud risk score 85', who:'Admin · Super Admin', time:'09 May 2024, 3:00 PM' },
+  { dot:'gold', text:'Fraud flag raised on user <strong>Ali Hassan</strong> — loan stacking detected', who:'System · Fraud Engine', time:'09 May 2024, 1:45 PM' },
+  { dot:'green', text:'Repayment of <strong>KES 5,000</strong> confirmed from Mary Wanjiku', who:'System · M-Pesa', time:'09 May 2024, 11:00 AM' },
+  { dot:'blue', text:'Admin updated system settings — max loan amount changed to KES 50,000', who:'Admin · Super Admin', time:'08 May 2024, 4:30 PM' },
+  { dot:'red', text:'Failed payment attempt by <strong>Peter Koko</strong> — transaction TXN8392010200', who:'System · M-Pesa', time:'08 May 2024, 2:10 PM' },
+  { dot:'green', text:'Loan <strong>LN00120</strong> marked as completed — James Kariuki', who:'System', time:'08 May 2024, 9:00 AM' },
+];
+
+const statusBadge = s => `<span class="badge badge-${s}">${s.charAt(0).toUpperCase()+s.slice(1)}</span>`;
+
+// ===== RENDER =====
+function renderRecentLoans() {
+  document.getElementById('recentLoansBody').innerHTML = loanData.map(l => `
+    <tr>
+      <td><code style="font-size:12px;color:var(--green);">${l.id}</code></td>
+      <td><div class="user-cell"><div class="user-avatar-sm">${l.user[0]}</div>${l.user}</div></td>
+      <td style="font-weight:600;">KES ${l.amount}</td>
+      <td>${statusBadge(l.status)}</td>
+      <td style="color:var(--text-light);">${l.date}</td>
+    </tr>`).join('');
+}
+
+function renderLoans() {
+  document.getElementById('loansBody').innerHTML = loanData.map(l => `
+    <tr>
+      <td><code style="font-size:12px;color:var(--green);">${l.id}</code></td>
+      <td><div class="user-cell"><div class="user-avatar-sm">${l.user[0]}</div>${l.user}</div></td>
+      <td style="font-weight:600;">KES ${l.amount}</td>
+      <td>KES ${l.fee}</td>
+      <td>${statusBadge(l.status)}</td>
+      <td style="color:var(--text-light);">${l.date}</td>
+      <td><div class="action-btns">
+        <button class="btn-sm success" onclick="approveLoan('${l.id}')">✓ Approve</button>
+        <button class="btn-sm danger" onclick="declineLoan('${l.id}')">✗ Decline</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function renderUsers() {
+  document.getElementById('usersBody').innerHTML = userData.map(u => `
+    <tr>
+      <td><div class="user-cell"><div class="user-avatar-sm">${u.name[0]}</div><div><div style="font-weight:600;">${u.name}</div></div></div></td>
+      <td style="color:var(--text-mid);">${u.email}</td>
+      <td>${u.phone}</td>
+      <td><span style="font-weight:700;">${u.loans}</span></td>
+      <td>${statusBadge(u.status)}</td>
+      <td><div class="action-btns">
+        <button class="btn-sm outline">View</button>
+        <button class="btn-sm warning" onclick="suspendUser('${u.name}')">Suspend</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function renderTxns() {
+  const typeColor = { 'Fee Payment':'#0369a1', 'Loan Disbursement':'#1a8c3c', 'Repayment':'#7c3aed', 'Fee Refund':'#d97706' };
+  document.getElementById('txnsBody').innerHTML = txnData.map(t => `
+    <tr>
+      <td><code style="font-size:12px;color:var(--text-mid);">${t.id}</code></td>
+      <td><span style="font-size:12px;font-weight:600;color:${typeColor[t.type]||'#333'};background:#f0f0f0;padding:3px 8px;border-radius:6px;">${t.type}</span></td>
+      <td>${t.user}</td>
+      <td style="font-weight:600;">KES ${t.amount}</td>
+      <td>${statusBadge(t.status)}</td>
+      <td style="color:var(--text-light);">${t.date}</td>
+    </tr>`).join('');
+}
+
+function renderRepayments() {
+  document.getElementById('repaymentsBody').innerHTML = txnData.filter(t => t.type==='Repayment' || t.type==='Fee Payment').concat(txnData).slice(0,5).map(t => `
+    <tr>
+      <td><code style="font-size:12px;color:var(--green);">LN00${Math.floor(Math.random()*200)+100}</code></td>
+      <td>${t.user}</td>
+      <td style="font-weight:600;">KES ${t.amount}</td>
+      <td><span style="font-size:12px;background:#e8f5ec;color:#1a8c3c;padding:3px 8px;border-radius:6px;font-weight:600;">M-Pesa</span></td>
+      <td>${statusBadge(t.status)}</td>
+      <td style="color:var(--text-light);">${t.date}</td>
+    </tr>`).join('');
+}
+
+function renderFraud() {
+  const riskColor = s => s>=80?'var(--red)':s>=60?'var(--gold)':'var(--green)';
+  document.getElementById('fraudBody').innerHTML = fraudData.map(f => `
+    <tr>
+      <td><div class="user-cell"><div class="user-avatar-sm" style="background:#fee2e2;color:var(--red);">${f.name[0]}</div>${f.name}</div></td>
+      <td><span style="font-size:16px;font-weight:800;color:${riskColor(f.score)};">${f.score}</span>/100</td>
+      <td><span style="font-size:12px;background:#fee2e2;color:var(--red);padding:3px 8px;border-radius:6px;font-weight:600;">${f.reason}</span></td>
+      <td style="font-size:13px;color:var(--text-light);">${f.device}</td>
+      <td style="font-size:13px;font-family:monospace;">${f.ip}</td>
+      <td>${statusBadge(f.status)}</td>
+      <td><div class="action-btns">
+        <button class="btn-sm danger" onclick="suspendUser('${f.name}')">Suspend</button>
+        <button class="btn-sm outline">Review</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function renderAudit() {
+  document.getElementById('auditLogsList').innerHTML = auditData.map(a => `
+    <div class="audit-item">
+      <div class="audit-dot ${a.dot}"></div>
+      <div class="audit-text">${a.text}<div class="audit-meta">${a.who}</div></div>
+      <div class="audit-time">${a.time}</div>
+    </div>`).join('');
+}
+
+// ===== ACTIONS =====
+function showScreen(name, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('pageTitle') && (document.getElementById('pageTitle').textContent = name.charAt(0).toUpperCase()+name.slice(1));
+}
+
+function approveLoan(id) {
+  if (confirm(`Approve loan ${id}?`)) { alert(`✅ Loan ${id} approved successfully.`); }
+}
+function declineLoan(id) {
+  if (confirm(`Decline loan ${id}?`)) { alert(`❌ Loan ${id} declined.`); }
+}
+function suspendUser(name) {
+  if (confirm(`Suspend user ${name}?`)) { alert(`User ${name} has been suspended.`); }
+}
+function saveSettings() {
+  alert('✅ Settings saved successfully.');
+}
+
+function filterTable(tbodyId, query) {
+  const rows = document.querySelectorAll(`#${tbodyId} tr`);
+  rows.forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(query.toLowerCase()) ? '' : 'none';
+  });
+}
+
+function filterLoansByStatus(status) {
+  document.querySelectorAll('#loansBody tr').forEach(row => {
+    row.style.display = !status || row.textContent.toLowerCase().includes(status) ? '' : 'none';
+  });
+}
+
+// Date
+const now = new Date();
+const dateStr = now.toLocaleDateString('en-KE', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+if (document.getElementById('dashDate')) document.getElementById('dashDate').textContent = dateStr;
+if (document.getElementById('topbarDate')) document.getElementById('topbarDate').textContent = now.toLocaleDateString('en-KE', { month:'short', day:'numeric', year:'numeric' });
+
+// Init
+renderRecentLoans();
+renderLoans();
+renderUsers();
+renderTxns();
+renderRepayments();
+renderFraud();
+renderAudit();
+</script>
+</body>
+</html>

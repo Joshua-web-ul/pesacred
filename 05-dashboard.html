@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PesaCred – Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --green: #1a8c3c; --green-dark: #136b2e; --green-light: #e8f5ec;
+    --green-mid: #2db558; --white: #fff; --text-dark: #0d1f14;
+    --text-mid: #3d5a47; --text-light: #7a9485; --border: #d4e8da;
+    --bg: #f4faf6; --gold: #f59e0b; --red: #ef4444; --blue: #3b82f6;
+  }
+  body { font-family: 'Outfit', sans-serif; background: #e8ede9; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+  .phone { width: 390px; height: 844px; background: var(--bg); border-radius: 44px; box-shadow: 0 32px 80px rgba(26,140,60,0.18), 0 8px 24px rgba(0,0,0,0.10); overflow: hidden; position: relative; display: flex; flex-direction: column; }
+
+  .status-bar { height: 54px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 24px 10px; flex-shrink: 0; background: var(--green-dark); }
+  .status-time { font-size: 15px; font-weight: 600; color: white; }
+
+  /* Scrollable content */
+  .scroll-area { flex: 1; overflow-y: auto; scrollbar-width: none; }
+  .scroll-area::-webkit-scrollbar { display: none; }
+
+  /* Hero header */
+  .hero {
+    background: linear-gradient(155deg, var(--green-dark) 0%, var(--green) 60%, var(--green-mid) 100%);
+    padding: 20px 24px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    top: -80px; right: -60px;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+    bottom: -40px; left: -30px;
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; position: relative; z-index: 1; }
+  .greeting { font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 4px; }
+  .user-name { font-size: 22px; font-weight: 700; color: white; }
+  .notif-btn { width: 40px; height: 40px; background: rgba(255,255,255,0.15); border-radius: 12px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; position: relative; }
+  .notif-dot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; background: var(--gold); border-radius: 50%; border: 2px solid var(--green-dark); }
+
+  /* Loan limit card */
+  .limit-card {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+    backdrop-filter: blur(4px);
+  }
+  .limit-label { font-size: 12px; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .limit-row { display: flex; align-items: flex-end; justify-content: space-between; }
+  .limit-amount { font-size: 34px; font-weight: 800; color: white; letter-spacing: -1px; line-height: 1; }
+  .limit-amount span { font-size: 16px; font-weight: 500; opacity: 0.8; letter-spacing: 0; }
+
+  /* Circular progress */
+  .circle-progress { position: relative; width: 60px; height: 60px; flex-shrink: 0; }
+  .circle-progress svg { width: 60px; height: 60px; transform: rotate(-90deg); }
+  .circle-bg { fill: none; stroke: rgba(255,255,255,0.2); stroke-width: 5; }
+  .circle-fill { fill: none; stroke: white; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 163; stroke-dashoffset: 24; transition: stroke-dashoffset 1s ease; }
+  .circle-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: white; }
+
+  .limit-sub { font-size: 12px; color: rgba(255,255,255,0.65); margin-top: 10px; }
+
+  /* Floating card */
+  .floating-card {
+    background: white;
+    border-radius: 24px;
+    margin: -32px 20px 0;
+    padding: 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Active loan / No loan */
+  .no-loan { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0; }
+  .no-loan-icon { width: 48px; height: 48px; background: var(--green-light); border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+  .no-loan-title { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+  .no-loan-sub { font-size: 13px; color: var(--text-light); text-align: center; }
+  .btn-apply {
+    width: 100%; height: 48px;
+    background: linear-gradient(135deg, var(--green-dark), var(--green));
+    color: white; border: none; border-radius: 14px;
+    font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 600;
+    cursor: pointer; box-shadow: 0 4px 16px rgba(26,140,60,0.3);
+    margin-top: 12px; transition: transform 0.15s;
+  }
+  .btn-apply:active { transform: scale(0.98); }
+
+  /* Quick stats */
+  .section { padding: 20px 20px 0; }
+  .section-title { font-size: 13px; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .stat-card { background: white; border-radius: 16px; padding: 14px 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  .stat-icon { font-size: 20px; margin-bottom: 6px; }
+  .stat-value { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 2px; }
+  .stat-label { font-size: 11px; color: var(--text-light); }
+
+  /* Quick actions */
+  .actions-row { display: flex; gap: 12px; margin-top: 0; }
+  .action-btn { flex: 1; background: white; border-radius: 16px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: none; transition: transform 0.15s; }
+  .action-btn:active { transform: scale(0.95); }
+  .action-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+  .action-label { font-size: 12px; font-weight: 500; color: var(--text-mid); text-align: center; font-family: 'Outfit', sans-serif; }
+
+  /* Recent transactions */
+  .txn-list { display: flex; flex-direction: column; gap: 2px; }
+  .txn-item { background: white; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+  .txn-icon-wrap { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .txn-info { flex: 1; }
+  .txn-title { font-size: 14px; font-weight: 600; color: var(--text-dark); margin-bottom: 2px; }
+  .txn-date { font-size: 12px; color: var(--text-light); }
+  .txn-amount { font-size: 15px; font-weight: 700; }
+  .txn-amount.credit { color: var(--green); }
+  .txn-amount.debit { color: var(--red); }
+
+  /* Bottom nav */
+  .bottom-nav {
+    height: 72px;
+    background: white;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex-shrink: 0;
+    padding: 0 8px 8px;
+  }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 8px 4px 0; border: none; background: none; }
+  .nav-icon { width: 24px; height: 24px; }
+  .nav-label { font-size: 10px; font-weight: 500; color: var(--text-light); font-family: 'Outfit', sans-serif; }
+  .nav-item.active .nav-label { color: var(--green); font-weight: 600; }
+  .nav-dot { width: 5px; height: 5px; background: var(--green); border-radius: 50%; }
+
+  .home-indicator { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: 120px; height: 4px; background: rgba(0,0,0,0.12); border-radius: 99px; }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-gold { background: #fef3c7; color: #d97706; }
+  .badge-red { background: #fee2e2; color: var(--red); }
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+    </div>
+  </div>
+
+  <div class="scroll-area">
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <p class="greeting">Hello, John 👋</p>
+          <p class="user-name">Good morning!</p>
+        </div>
+        <button class="notif-btn" onclick="window.location.href='notifications.html'">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <div class="notif-dot"></div>
+        </button>
+      </div>
+
+      <div class="limit-card">
+        <p class="limit-label">Available Loan Limit</p>
+        <div class="limit-row">
+          <div>
+            <div class="limit-amount"><span>KES </span>25,000</div>
+            <p class="limit-sub">You can borrow up to this amount</p>
+          </div>
+          <div class="circle-progress">
+            <svg viewBox="0 0 60 60">
+              <circle class="circle-bg" cx="30" cy="30" r="26"/>
+              <circle class="circle-fill" cx="30" cy="30" r="26"/>
+            </svg>
+            <div class="circle-pct">85%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating card — Active loan status -->
+    <div class="floating-card">
+      <div class="no-loan" id="noLoanView">
+        <div class="no-loan-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </div>
+        <p class="no-loan-title">No Active Loan</p>
+        <p class="no-loan-sub">You're all good!<br>Apply for a loan and get instant cash.</p>
+        <button class="btn-apply" onclick="window.location.href='06-apply-loan.html'">Apply for Loan</button>
+      </div>
+    </div>
+
+    <!-- Quick overview -->
+    <div class="section" style="margin-top:20px;">
+      <p class="section-title">Quick Overview</p>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-value">KES 45K</div>
+          <div class="stat-label">Total Borrowed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-value">8/10</div>
+          <div class="stat-label">On-time Payments</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-value">Good</div>
+          <div class="stat-label">Credit Score</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="section" style="margin-top:20px;">
+      <p class="section-title">Quick Actions</p>
+      <div class="actions-row">
+        <button class="action-btn" onclick="window.location.href='06-apply-loan.html'">
+          <div class="action-icon" style="background:#e8f5ec;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+          <span class="action-label">Apply Loan</span>
+        </button>
+        <button class="action-btn" onclick="window.location.href='14-repayment.html'">
+          <div class="action-icon" style="background:#eff6ff;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </div>
+          <span class="action-label">Repay</span>
+        </button>
+        <button class="action-btn" onclick="window.location.href='17-loan-history.html'">
+          <div class="action-icon" style="background:#fef3c7;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <span class="action-label">History</span>
+        </button>
+        <button class="action-btn" onclick="window.location.href='19-referral.html'">
+          <div class="action-icon" style="background:#fce7f3;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <span class="action-label">Refer &amp; Earn</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Recent transactions -->
+    <div class="section" style="margin-top:20px; padding-bottom: 24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <p class="section-title" style="margin-bottom:0;">Recent Transactions</p>
+        <a href="17-loan-history.html" style="font-size:13px;color:var(--green);font-weight:600;text-decoration:none;">See all</a>
+      </div>
+      <div class="txn-list">
+        <div class="txn-item">
+          <div class="txn-icon-wrap" style="background:#e8f5ec;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          </div>
+          <div class="txn-info">
+            <div class="txn-title">Loan Disbursement</div>
+            <div class="txn-date">10 May 2024 · 10:30 AM</div>
+          </div>
+          <div class="txn-amount credit">+9,500</div>
+        </div>
+        <div class="txn-item">
+          <div class="txn-icon-wrap" style="background:#fee2e2;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          </div>
+          <div class="txn-info">
+            <div class="txn-title">Processing Fee</div>
+            <div class="txn-date">10 May 2024 · 10:15 AM</div>
+          </div>
+          <div class="txn-amount debit">-500</div>
+        </div>
+        <div class="txn-item">
+          <div class="txn-icon-wrap" style="background:#eff6ff;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/></svg>
+          </div>
+          <div class="txn-info">
+            <div class="txn-title">Loan Repayment</div>
+            <div class="txn-date">09 May 2024 · 2:00 PM</div>
+          </div>
+          <div class="txn-amount debit">-5,000</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="#1a8c3c"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span class="nav-label" style="color:var(--green);">Home</span>
+      <div class="nav-dot"></div>
+    </button>
+    <button class="nav-item" onclick="window.location.href='17-loan-history.html'">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#7a9485" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      <span class="nav-label">Loans</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='14-repayment.html'">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#7a9485" stroke-width="2" stroke-linecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+      <span class="nav-label">Repay</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='17-loan-history.html'">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#7a9485" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      <span class="nav-label">History</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='21-profile.html'">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#7a9485" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nav-label">Profile</span>
+    </button>
+  </div>
+
+  <div class="home-indicator"></div>
+</div>
+</body>
+</html>

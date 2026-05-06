@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PesaCred – OTP Sent</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --green: #1a8c3c; --green-dark: #136b2e; --green-light: #e8f5ec;
+    --green-mid: #2db558; --white: #fff; --text-dark: #0d1f14;
+    --text-mid: #3d5a47; --text-light: #7a9485; --border: #d4e8da; --bg: #f4faf6;
+  }
+  body { font-family: 'Outfit', sans-serif; background: #e8ede9; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+  .phone { width: 390px; height: 844px; background: var(--white); border-radius: 44px; box-shadow: 0 32px 80px rgba(26,140,60,0.18), 0 8px 24px rgba(0,0,0,0.10); overflow: hidden; position: relative; display: flex; flex-direction: column; }
+
+  .status-bar { height: 54px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 28px 10px; flex-shrink: 0; }
+  .status-time { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+
+  /* Back nav */
+  .nav-bar { display: flex; align-items: center; padding: 4px 20px 16px; gap: 12px; }
+  .back-btn { width: 38px; height: 38px; border-radius: 12px; background: var(--green-light); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .back-btn svg { width: 18px; height: 18px; color: var(--green); }
+  .nav-title { font-size: 16px; font-weight: 600; color: var(--text-dark); }
+
+  .screen-body { flex: 1; overflow-y: auto; padding: 16px 28px 32px; scrollbar-width: none; display: flex; flex-direction: column; align-items: center; }
+  .screen-body::-webkit-scrollbar { display: none; }
+
+  /* Email illustration */
+  .email-illustration {
+    width: 140px; height: 140px;
+    background: var(--green-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 20px auto 32px;
+    position: relative;
+    animation: bounceIn 0.6s ease;
+  }
+  @keyframes bounceIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    60% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .email-illustration .envelope { font-size: 64px; }
+  .email-illustration .check-badge {
+    position: absolute;
+    bottom: 6px; right: 6px;
+    width: 36px; height: 36px;
+    background: var(--green);
+    border-radius: 50%;
+    border: 3px solid white;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .email-illustration .check-badge svg { width: 18px; height: 18px; color: white; }
+
+  .screen-title { font-size: 24px; font-weight: 700; color: var(--text-dark); text-align: center; margin-bottom: 12px; }
+  .screen-sub { font-size: 14px; color: var(--text-light); text-align: center; line-height: 1.6; margin-bottom: 8px; }
+  .email-highlight { font-size: 15px; font-weight: 600; color: var(--green); text-align: center; margin-bottom: 32px; word-break: break-all; }
+
+  /* Notice box */
+  .notice-box {
+    width: 100%;
+    background: #fffbeb;
+    border: 1.5px solid #fde68a;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 24px;
+  }
+  .notice-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .notice-text { font-size: 13px; color: #92400e; line-height: 1.5; }
+  .notice-text strong { font-weight: 600; }
+
+  /* Spam notice */
+  .spam-box {
+    width: 100%;
+    background: var(--green-light);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 32px;
+  }
+  .spam-text { font-size: 13px; color: var(--text-mid); line-height: 1.5; }
+  .spam-text strong { color: var(--green-dark); font-weight: 600; }
+
+  .btn-primary {
+    width: 100%; height: 54px;
+    background: linear-gradient(135deg, var(--green-dark), var(--green));
+    color: white; border: none; border-radius: 16px;
+    font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 600;
+    cursor: pointer; box-shadow: 0 6px 24px rgba(26,140,60,0.35);
+    transition: transform 0.15s; margin-bottom: 16px;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .resend-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px; }
+  .resend-text { font-size: 14px; color: var(--text-light); }
+  .resend-timer { font-size: 14px; font-weight: 600; color: var(--green); }
+  .resend-btn { font-size: 14px; font-weight: 600; color: var(--green); background: none; border: none; cursor: pointer; display: none; }
+
+  .home-indicator { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); width: 120px; height: 5px; background: rgba(0,0,0,0.12); border-radius: 99px; }
+
+  .expiry-note { font-size: 12px; color: var(--text-light); text-align: center; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#0d1f14"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#0d1f14"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="back-btn" onclick="history.back()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+  </div>
+
+  <div class="screen-body">
+    <!-- Illustration -->
+    <div class="email-illustration">
+      <span class="envelope">📧</span>
+      <div class="check-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+    </div>
+
+    <h2 class="screen-title">Check your inbox!</h2>
+    <p class="screen-sub">We've sent a 6-digit verification code to</p>
+    <p class="email-highlight" id="emailDisplay">youremail@gmail.com</p>
+
+    <!-- Notice -->
+    <div class="notice-box">
+      <span class="notice-icon">⏱️</span>
+      <div class="notice-text">The code will expire in <strong>5 minutes</strong>. Enter it quickly to continue.</div>
+    </div>
+
+    <!-- Spam notice -->
+    <div class="spam-box">
+      <span style="font-size:20px;flex-shrink:0;">📁</span>
+      <div class="spam-text"><strong>Didn't receive the email?</strong> Check your spam or junk folder.</div>
+    </div>
+
+    <button class="btn-primary" onclick="goToOTP()">Enter Verification Code</button>
+
+    <div class="resend-row">
+      <span class="resend-text">Resend code in</span>
+      <span class="resend-timer" id="resendTimer">00:45</span>
+      <button class="resend-btn" id="resendBtn" onclick="resendOtp()">Resend</button>
+    </div>
+
+    <p class="expiry-note">For your security, the code will expire in 5 minutes.</p>
+  </div>
+
+  <div class="home-indicator"></div>
+</div>
+
+<script>
+// Show stored email
+const email = sessionStorage.getItem('pesacred_email') || 'youremail@gmail.com';
+document.getElementById('emailDisplay').textContent = email;
+
+// Countdown timer
+let seconds = 45;
+const timerEl = document.getElementById('resendTimer');
+const resendBtn = document.getElementById('resendBtn');
+const timerText = document.querySelector('.resend-text');
+
+const countdown = setInterval(() => {
+  seconds--;
+  if (seconds <= 0) {
+    clearInterval(countdown);
+    timerEl.style.display = 'none';
+    timerText.style.display = 'none';
+    resendBtn.style.display = 'inline';
+  } else {
+    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    timerEl.textContent = `${m}:${s}`;
+  }
+}, 1000);
+
+function goToOTP() {
+  window.location.href = '04-enter-otp.html';
+}
+
+function resendOtp() {
+  alert('New OTP sent to ' + email);
+  // Reset timer
+  seconds = 45;
+  resendBtn.style.display = 'none';
+  timerEl.style.display = 'inline';
+  timerText.style.display = 'inline';
+  // restart countdown...
+}
+</script>
+</body>
+</html>

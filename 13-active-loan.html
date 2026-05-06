@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PesaCred – Active Loan</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root { --green:#1a8c3c;--green-dark:#136b2e;--green-light:#e8f5ec;--white:#fff;--text-dark:#0d1f14;--text-mid:#3d5a47;--text-light:#7a9485;--border:#d4e8da;--bg:#f4faf6;--red:#ef4444; }
+  body { font-family:'Outfit',sans-serif; background:#e8ede9; display:flex; justify-content:center; align-items:center; min-height:100vh; }
+  .phone { width:390px; height:844px; background:var(--bg); border-radius:44px; box-shadow:0 32px 80px rgba(26,140,60,0.18),0 8px 24px rgba(0,0,0,0.10); overflow:hidden; position:relative; display:flex; flex-direction:column; }
+
+  .status-bar { height:54px; display:flex; align-items:flex-end; justify-content:space-between; padding:0 24px 10px; flex-shrink:0; background:var(--green-dark); }
+  .status-time { font-size:15px; font-weight:600; color:white; }
+
+  .scroll-area { flex:1; overflow-y:auto; scrollbar-width:none; }
+  .scroll-area::-webkit-scrollbar { display:none; }
+
+  /* Hero */
+  .hero { background:linear-gradient(155deg,var(--green-dark) 0%,var(--green) 60%,#2db558 100%); padding:20px 24px 60px; position:relative; overflow:hidden; }
+  .hero::before { content:''; position:absolute; width:240px; height:240px; border-radius:50%; background:rgba(255,255,255,0.06); top:-60px; right:-60px; }
+  .hero-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+  .hero-title { font-size:14px; color:rgba(255,255,255,0.75); }
+  .hero-back { width:38px; height:38px; background:rgba(255,255,255,0.15); border-radius:12px; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+
+  /* Loan circle card */
+  .loan-card { background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); border-radius:22px; padding:24px 20px; position:relative; z-index:1; }
+  .loan-card-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+  .loan-label { font-size:12px; color:rgba(255,255,255,0.7); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+  .loan-balance { font-size:34px; font-weight:800; color:white; letter-spacing:-1px; }
+  .loan-due { font-size:13px; color:rgba(255,255,255,0.75); margin-top:2px; }
+
+  /* Radial progress */
+  .radial { position:relative; width:72px; height:72px; flex-shrink:0; }
+  .radial svg { width:72px; height:72px; transform:rotate(-90deg); }
+  .r-bg { fill:none; stroke:rgba(255,255,255,0.2); stroke-width:6; }
+  .r-fill { fill:none; stroke:white; stroke-width:6; stroke-linecap:round; stroke-dasharray:196; stroke-dashoffset:48; }
+  .radial-pct { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; color:white; }
+
+  /* Progress bar */
+  .prog-wrap { margin-top:16px; }
+  .prog-label-row { display:flex; justify-content:space-between; margin-bottom:8px; }
+  .prog-label { font-size:12px; color:rgba(255,255,255,0.7); }
+  .prog-bar { height:6px; background:rgba(255,255,255,0.2); border-radius:99px; overflow:hidden; }
+  .prog-fill { height:100%; background:white; border-radius:99px; width:75%; }
+
+  /* Floating info card */
+  .float-card { background:white; border-radius:24px; margin:-32px 16px 0; padding:20px; box-shadow:0 8px 32px rgba(0,0,0,0.10); position:relative; z-index:2; margin-bottom:16px; }
+  .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border); border-radius:14px; overflow:hidden; }
+  .info-cell { background:white; padding:14px 16px; }
+  .info-cell-label { font-size:12px; color:var(--text-light); margin-bottom:4px; }
+  .info-cell-value { font-size:15px; font-weight:700; color:var(--text-dark); }
+  .info-cell-value.red { color:var(--red); }
+
+  /* Repay button */
+  .repay-btn { width:100%; height:52px; background:linear-gradient(135deg,var(--green-dark),var(--green)); color:white; border:none; border-radius:14px; font-family:'Outfit',sans-serif; font-size:16px; font-weight:600; cursor:pointer; box-shadow:0 4px 16px rgba(26,140,60,0.3); margin-top:16px; transition:transform 0.15s; }
+  .repay-btn:active { transform:scale(0.98); }
+  .details-link { width:100%; text-align:center; font-size:14px; color:var(--green); font-weight:600; background:none; border:none; cursor:pointer; font-family:'Outfit',sans-serif; margin-top:12px; display:block; }
+
+  /* Section */
+  .section { padding:0 16px 16px; }
+  .section-title { font-size:13px; font-weight:600; color:var(--text-light); text-transform:uppercase; letter-spacing:1px; margin-bottom:14px; margin-top:20px; }
+
+  /* Repay input card */
+  .repay-card { background:white; border-radius:20px; padding:20px; box-shadow:0 2px 12px rgba(0,0,0,0.06); margin-bottom:16px; }
+  .amount-chips { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+  .chip { padding:8px 14px; border-radius:99px; border:1.5px solid var(--border); background:white; font-family:'Outfit',sans-serif; font-size:13px; font-weight:500; color:var(--text-mid); cursor:pointer; transition:all 0.15s; }
+  .chip.active { border-color:var(--green); background:var(--green-light); color:var(--green); font-weight:600; }
+  .input-wrap { position:relative; margin-bottom:16px; }
+  .input-prefix { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:15px; font-weight:600; color:var(--text-light); }
+  input.amount-input { width:100%; height:52px; border:1.5px solid var(--border); border-radius:14px; padding:0 14px 0 52px; font-family:'Outfit',sans-serif; font-size:18px; font-weight:700; color:var(--text-dark); outline:none; transition:border-color 0.2s; }
+  input.amount-input:focus { border-color:var(--green); }
+
+  .mpesa-method { display:flex; align-items:center; gap:12px; padding:14px 16px; background:var(--green-light); border-radius:14px; border:2px solid var(--green); cursor:pointer; }
+  .mpesa-badge { background:#e63946; border-radius:6px; padding:4px 8px; font-size:9px; font-weight:800; color:white; letter-spacing:-0.3px; }
+  .mpesa-text { flex:1; font-size:14px; font-weight:600; color:var(--text-dark); }
+  .mpesa-sub { font-size:12px; color:var(--text-light); }
+  .pay-note { font-size:12px; color:var(--text-light); text-align:center; margin-top:8px; display:flex; align-items:center; justify-content:center; gap:4px; }
+
+  /* Bottom nav */
+  .bottom-nav { height:72px; background:white; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-around; flex-shrink:0; padding:0 8px 8px; }
+  .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; padding:8px 4px 0; border:none; background:none; font-family:'Outfit',sans-serif; }
+  .nav-label { font-size:10px; font-weight:500; color:var(--text-light); }
+  .nav-item.active .nav-label { color:var(--green); font-weight:600; }
+  .nav-dot { width:5px; height:5px; background:var(--green); border-radius:50%; }
+
+  /* Screens */
+  .screen { display:none; }
+  .screen.active { display:block; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+    </div>
+  </div>
+
+  <div class="scroll-area">
+    <!-- SCREEN: Active Loan -->
+    <div class="screen active" id="screen-active">
+      <div class="hero">
+        <div class="hero-top">
+          <div>
+            <div class="hero-title">Active Loan</div>
+          </div>
+          <button class="hero-back" onclick="window.location.href='05-dashboard.html'">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="loan-card">
+          <div class="loan-card-top">
+            <div>
+              <div class="loan-label">Outstanding Balance</div>
+              <div class="loan-balance">KES 10,500</div>
+              <div class="loan-due">Due in 10 days · 24 May 2024</div>
+            </div>
+            <div class="radial">
+              <svg viewBox="0 0 72 72">
+                <circle class="r-bg" cx="36" cy="36" r="31"/>
+                <circle class="r-fill" cx="36" cy="36" r="31"/>
+              </svg>
+              <div class="radial-pct">75%</div>
+            </div>
+          </div>
+          <div class="prog-wrap">
+            <div class="prog-label-row">
+              <span class="prog-label">Loan Progress</span>
+              <span class="prog-label">75% remaining</span>
+            </div>
+            <div class="prog-bar"><div class="prog-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info grid -->
+      <div style="padding:0 16px;margin-top:-32px;position:relative;z-index:3;margin-bottom:16px;">
+        <div style="background:white;border-radius:20px;padding:4px;box-shadow:0 8px 32px rgba(0,0,0,0.08);">
+          <div class="info-grid">
+            <div class="info-cell">
+              <div class="info-cell-label">Loan Amount</div>
+              <div class="info-cell-value">KES 10,000</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-cell-label">Total Repayment</div>
+              <div class="info-cell-value">KES 10,500</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-cell-label">Amount Paid</div>
+              <div class="info-cell-value" style="color:var(--green);">KES 0</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-cell-label">Outstanding</div>
+              <div class="info-cell-value red">KES 10,500</div>
+            </div>
+          </div>
+          <button class="repay-btn" onclick="showRepayScreen()">Repay Now</button>
+          <button class="details-link">Loan Details</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN: Repay Loan -->
+    <div class="screen" id="screen-repay">
+      <div style="background:white;padding:0;">
+        <div style="background:white;display:flex;align-items:center;padding:64px 20px 16px;gap:12px;border-bottom:1px solid var(--border);">
+          <button style="width:38px;height:38px;border-radius:12px;background:var(--green-light);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;" onclick="showActiveScreen()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <span style="font-size:17px;font-weight:700;color:var(--text-dark);">Repay Loan</span>
+        </div>
+      </div>
+
+      <div style="padding:20px 16px 120px;">
+        <!-- Balance display -->
+        <div style="background:linear-gradient(135deg,var(--green-dark),var(--green));border-radius:20px;padding:20px;margin-bottom:20px;text-align:center;">
+          <div style="font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;">Outstanding Balance</div>
+          <div style="font-size:38px;font-weight:800;color:white;letter-spacing:-1.5px;">KES 10,500</div>
+        </div>
+
+        <div class="repay-card">
+          <p style="font-size:13px;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">Enter Amount</p>
+
+          <!-- Chips -->
+          <div class="amount-chips">
+            <div class="chip" onclick="setAmount(1000, this)">1,000</div>
+            <div class="chip" onclick="setAmount(5000, this)">5,000</div>
+            <div class="chip active" onclick="setAmount(10500, this)">10,500</div>
+            <div class="chip" onclick="setAmount(0, this)">Other</div>
+          </div>
+
+          <!-- Input -->
+          <div class="input-wrap">
+            <span class="input-prefix">KES</span>
+            <input class="amount-input" type="number" id="repayAmount" value="10500" min="1" max="10500">
+          </div>
+
+          <!-- Method -->
+          <p style="font-size:13px;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">Payment Method</p>
+          <div class="mpesa-method">
+            <div class="mpesa-badge">M-PESA</div>
+            <div>
+              <div class="mpesa-text">M-Pesa (STK Push)</div>
+              <div class="mpesa-sub">+254 712 345 678</div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div style="position:absolute;bottom:72px;left:0;right:0;background:white;padding:16px 20px;border-top:1px solid var(--border);box-shadow:0 -8px 24px rgba(0,0,0,0.08);">
+        <button style="width:100%;height:54px;background:linear-gradient(135deg,var(--green-dark),var(--green));color:white;border:none;border-radius:16px;font-family:'Outfit',sans-serif;font-size:16px;font-weight:600;cursor:pointer;box-shadow:0 6px 24px rgba(26,140,60,0.35);">
+          Pay KES 10,500
+        </button>
+        <div class="pay-note">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="#7a9485"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z"/></svg>
+          You will receive an STK push to complete the payment.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="window.location.href='05-dashboard.html'">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7a9485" stroke-width="2" stroke-linecap="round"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='17-loan-history.html'">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7a9485" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      <span class="nav-label">Loans</span>
+    </button>
+    <button class="nav-item active">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#1a8c3c"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+      <span class="nav-label" style="color:var(--green);">Repay</span>
+      <div class="nav-dot"></div>
+    </button>
+    <button class="nav-item" onclick="window.location.href='17-loan-history.html'">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7a9485" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      <span class="nav-label">History</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='21-profile.html'">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7a9485" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nav-label">Profile</span>
+    </button>
+  </div>
+</div>
+
+<script>
+function showRepayScreen() {
+  document.getElementById('screen-active').classList.remove('active');
+  document.getElementById('screen-repay').classList.add('active');
+}
+function showActiveScreen() {
+  document.getElementById('screen-repay').classList.remove('active');
+  document.getElementById('screen-active').classList.add('active');
+}
+function setAmount(val, btn) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  if (val > 0) document.getElementById('repayAmount').value = val;
+  else document.getElementById('repayAmount').value = '';
+}
+</script>
+</body>
+</html>

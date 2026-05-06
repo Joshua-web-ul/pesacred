@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PesaCred – Welcome</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --green: #1a8c3c;
+    --green-dark: #136b2e;
+    --green-light: #e8f5ec;
+    --green-mid: #2db558;
+    --white: #ffffff;
+    --text-dark: #0d1f14;
+    --text-mid: #3d5a47;
+    --text-light: #7a9485;
+    --bg: #f4faf6;
+    --border: #d4e8da;
+    --error: #e53935;
+  }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: #e8ede9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--white);
+    border-radius: 44px;
+    box-shadow: 0 32px 80px rgba(26,140,60,0.18), 0 8px 24px rgba(0,0,0,0.10);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Status Bar */
+  .status-bar {
+    height: 54px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 28px 10px;
+    flex-shrink: 0;
+  }
+  .status-time { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+  .status-icons { display: flex; gap: 5px; align-items: center; }
+
+  /* Top gradient wave */
+  .top-wave {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 200px;
+    background: linear-gradient(160deg, #e8f5ec 0%, #f4faf6 60%, transparent 100%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .screen-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 28px 32px;
+    position: relative;
+    z-index: 1;
+    scrollbar-width: none;
+  }
+  .screen-body::-webkit-scrollbar { display: none; }
+
+  /* Header */
+  .header {
+    padding-top: 12px;
+    margin-bottom: 32px;
+  }
+  .welcome-text {
+    font-size: 13px;
+    color: var(--text-light);
+    font-weight: 400;
+    margin-bottom: 6px;
+  }
+  .brand {
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--text-dark);
+    letter-spacing: -0.5px;
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+  .brand span { color: var(--green); }
+
+  .subhead {
+    font-size: 15px;
+    color: var(--text-mid);
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  /* Form */
+  .form-group {
+    margin-bottom: 20px;
+  }
+  .form-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-mid);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .input-icon {
+    position: absolute;
+    left: 14px;
+    color: var(--text-light);
+  }
+  .input-icon svg { width: 18px; height: 18px; }
+
+  input[type="email"], input[type="text"] {
+    width: 100%;
+    height: 52px;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 0 14px 0 44px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text-dark);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(26,140,60,0.1);
+  }
+  input::placeholder { color: var(--text-light); }
+
+  /* CTA Button */
+  .btn-primary {
+    width: 100%;
+    height: 54px;
+    background: linear-gradient(135deg, var(--green-dark), var(--green));
+    color: white;
+    border: none;
+    border-radius: 16px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    box-shadow: 0 6px 24px rgba(26,140,60,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+    margin-bottom: 20px;
+  }
+  .btn-primary:active { transform: scale(0.98); box-shadow: 0 3px 12px rgba(26,140,60,0.25); }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .divider-line { flex: 1; height: 1px; background: var(--border); }
+  .divider-text { font-size: 13px; color: var(--text-light); white-space: nowrap; }
+
+  /* Google button */
+  .btn-google {
+    width: 100%;
+    height: 52px;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-dark);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: background 0.15s, border-color 0.15s;
+    margin-bottom: 24px;
+  }
+  .btn-google:hover { background: #f8fdf9; border-color: var(--green); }
+
+  /* Terms */
+  .terms {
+    font-size: 12px;
+    color: var(--text-light);
+    text-align: center;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .terms a { color: var(--green); text-decoration: none; font-weight: 500; }
+
+  /* Login link */
+  .login-prompt {
+    font-size: 14px;
+    color: var(--text-light);
+    text-align: center;
+  }
+  .login-prompt a { color: var(--green); font-weight: 600; text-decoration: none; }
+
+  /* Home indicator */
+  .home-indicator {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px; height: 5px;
+    background: rgba(0,0,0,0.12);
+    border-radius: 99px;
+  }
+
+  /* Trust badges */
+  .trust-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+    margin-top: -4px;
+  }
+  .trust-badge {
+    flex: 1;
+    background: var(--green-light);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .trust-badge-icon { font-size: 18px; }
+  .trust-badge-text { font-size: 10px; font-weight: 500; color: var(--green-dark); text-align: center; line-height: 1.3; }
+
+  /* Error message */
+  .error-msg {
+    display: none;
+    background: #fdecea;
+    border: 1px solid #f5c6c6;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--error);
+    margin-bottom: 16px;
+    align-items: center;
+    gap: 8px;
+  }
+  .error-msg.show { display: flex; }
+
+  /* Loading state */
+  .btn-primary.loading {
+    background: linear-gradient(135deg, #3d7a52, #4caf6e);
+    pointer-events: none;
+  }
+  .spinner {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="top-wave"></div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#0d1f14"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#0d1f14"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+    </div>
+  </div>
+
+  <div class="screen-body">
+    <!-- Header -->
+    <div class="header">
+      <p class="welcome-text">Welcome to</p>
+      <h1 class="brand">Pesa<span>Cred</span></h1>
+      <p class="subhead">Enter your email address.<br>We'll send you a 6-digit code to verify your email.</p>
+    </div>
+
+    <!-- Trust badges -->
+    <div class="trust-row">
+      <div class="trust-badge">
+        <span class="trust-badge-icon">⚡</span>
+        <span class="trust-badge-text">Instant Approval</span>
+      </div>
+      <div class="trust-badge">
+        <span class="trust-badge-icon">🔒</span>
+        <span class="trust-badge-text">Bank-grade Security</span>
+      </div>
+      <div class="trust-badge">
+        <span class="trust-badge-icon">💰</span>
+        <span class="trust-badge-text">Up to KES 50K</span>
+      </div>
+    </div>
+
+    <!-- Error message -->
+    <div class="error-msg" id="errorMsg">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      <span id="errorText">Please enter a valid email address.</span>
+    </div>
+
+    <!-- Form -->
+    <div class="form-group">
+      <label class="form-label" for="emailInput">Email Address</label>
+      <div class="input-wrap">
+        <span class="input-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </span>
+        <input type="email" id="emailInput" placeholder="youremail@gmail.com" autocomplete="email">
+      </div>
+    </div>
+
+    <button class="btn-primary" id="sendOtpBtn" onclick="handleSendOtp()">
+      Send OTP
+    </button>
+
+    <!-- Divider -->
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-text">or continue with</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- Google -->
+    <button class="btn-google" onclick="handleGoogle()">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continue with Google
+    </button>
+
+    <!-- Terms -->
+    <p class="terms">
+      By continuing, you agree to our<br>
+      <a href="#">Terms & Conditions</a> &amp; <a href="#">Privacy Policy</a>
+    </p>
+
+    <!-- Login link -->
+    <p class="login-prompt">
+      Already have an account? <a href="04-login.html">Login</a>
+    </p>
+  </div>
+
+  <div class="home-indicator"></div>
+</div>
+
+<script>
+function validateEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function showError(msg) {
+  document.getElementById('errorText').textContent = msg;
+  document.getElementById('errorMsg').classList.add('show');
+}
+function hideError() {
+  document.getElementById('errorMsg').classList.remove('show');
+}
+
+function handleSendOtp() {
+  const email = document.getElementById('emailInput').value.trim();
+  hideError();
+
+  if (!email) {
+    showError('Please enter your email address.');
+    return;
+  }
+  if (!validateEmail(email)) {
+    showError('Please enter a valid email address.');
+    return;
+  }
+
+  const btn = document.getElementById('sendOtpBtn');
+  btn.classList.add('loading');
+  btn.innerHTML = '<span class="spinner"></span>Sending OTP...';
+
+  // Simulate API call
+  setTimeout(() => {
+    sessionStorage.setItem('pesacred_email', email);
+    window.location.href = '03-otp-sent.html';
+  }, 1500);
+}
+
+function handleGoogle() {
+  alert('Google OAuth integration — configure in backend.');
+}
+
+// Enter key support
+document.getElementById('emailInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') handleSendOtp();
+});
+</script>
+</body>
+</html>

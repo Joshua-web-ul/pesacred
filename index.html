@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PesaCred – App Index</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root { --green:#1a8c3c;--green-dark:#136b2e;--green-light:#e8f5ec;--white:#fff;--text-dark:#0d1f14;--text-mid:#3d5a47;--text-light:#7a9485;--border:#e2e8e4;--bg:#f4faf6; }
+  body { font-family:'Outfit',sans-serif; background:var(--bg); min-height:100vh; }
+
+  /* Header */
+  .header { background:linear-gradient(135deg,var(--green-dark),var(--green)); padding:40px 32px 32px; }
+  .header-inner { max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; }
+  .logo { display:flex; align-items:center; gap:12px; }
+  .logo-mark { width:44px; height:44px; background:rgba(255,255,255,0.2); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; color:white; }
+  .logo-name { font-size:24px; font-weight:800; color:white; letter-spacing:-0.5px; }
+  .logo-name span { color:rgba(255,255,255,0.7); }
+  .header-sub { font-size:14px; color:rgba(255,255,255,0.8); margin-top:4px; }
+  .header-badge { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); color:white; padding:8px 16px; border-radius:99px; font-size:13px; font-weight:600; }
+
+  /* Main content */
+  .content { max-width:1100px; margin:0 auto; padding:32px; }
+
+  /* Section */
+  .section { margin-bottom:40px; }
+  .section-header { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+  .section-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; }
+  .section-title { font-size:18px; font-weight:700; color:var(--text-dark); }
+  .section-count { font-size:13px; font-weight:600; color:var(--text-light); background:white; border:1px solid var(--border); border-radius:99px; padding:3px 10px; }
+
+  /* Screen grid */
+  .screen-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:14px; }
+  .screen-card {
+    background:white; border-radius:16px; padding:20px 16px;
+    border:1.5px solid var(--border);
+    cursor:pointer; text-decoration:none; color:inherit;
+    transition:all 0.2s; display:flex; flex-direction:column; gap:10px;
+    box-shadow:0 1px 4px rgba(0,0,0,0.04);
+  }
+  .screen-card:hover { border-color:var(--green); box-shadow:0 4px 20px rgba(26,140,60,0.12); transform:translateY(-2px); }
+  .screen-card-top { display:flex; align-items:center; justify-content:space-between; }
+  .screen-num { font-size:11px; font-weight:700; color:var(--text-light); }
+  .screen-status { font-size:10px; font-weight:700; padding:3px 8px; border-radius:99px; }
+  .status-done { background:var(--green-light); color:var(--green); }
+  .status-admin { background:#eff6ff; color:#0369a1; }
+  .screen-icon-wrap { width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; }
+  .screen-title { font-size:14px; font-weight:700; color:var(--text-dark); line-height:1.3; }
+  .screen-file { font-size:11px; color:var(--text-light); font-family:monospace; }
+  .screen-arrow { font-size:16px; color:var(--green); margin-top:auto; }
+
+  /* Admin card — wider */
+  .admin-card {
+    background:linear-gradient(135deg,var(--green-dark),var(--green));
+    border-radius:20px; padding:28px 24px;
+    cursor:pointer; text-decoration:none; color:white;
+    transition:all 0.2s; display:flex; align-items:center; gap:20px;
+    box-shadow:0 8px 32px rgba(26,140,60,0.3); margin-bottom:14px;
+  }
+  .admin-card:hover { transform:translateY(-3px); box-shadow:0 12px 40px rgba(26,140,60,0.4); }
+  .admin-icon { width:60px; height:60px; background:rgba(255,255,255,0.2); border-radius:18px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .admin-title { font-size:20px; font-weight:800; color:white; margin-bottom:4px; }
+  .admin-sub { font-size:14px; color:rgba(255,255,255,0.8); }
+  .admin-features { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .admin-tag { background:rgba(255,255,255,0.15); color:white; font-size:11px; font-weight:600; padding:3px 10px; border-radius:99px; }
+
+  /* Flow diagram */
+  .flow-section { background:white; border-radius:20px; padding:28px; border:1px solid var(--border); margin-bottom:40px; }
+  .flow-title { font-size:16px; font-weight:700; color:var(--text-dark); margin-bottom:20px; display:flex; align-items:center; gap:8px; }
+  .flow-steps { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  .flow-step { background:var(--green-light); border-radius:10px; padding:8px 14px; font-size:13px; font-weight:600; color:var(--green-dark); white-space:nowrap; cursor:pointer; text-decoration:none; transition:background 0.15s; }
+  .flow-step:hover { background:var(--green); color:white; }
+  .flow-arrow { color:var(--text-light); font-size:18px; }
+
+  /* Quick stats */
+  .quick-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:32px; }
+  .qs-card { background:white; border-radius:14px; padding:16px; border:1px solid var(--border); text-align:center; }
+  .qs-val { font-size:22px; font-weight:800; color:var(--text-dark); }
+  .qs-label { font-size:12px; color:var(--text-light); margin-top:3px; }
+
+  @media(max-width:768px) {
+    .content { padding:20px; }
+    .screen-grid { grid-template-columns:repeat(2,1fr); }
+    .quick-stats { grid-template-columns:repeat(2,1fr); }
+    .flow-section { overflow-x:auto; }
+    .header-inner { flex-direction:column; align-items:flex-start; gap:12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">P</div>
+      <div>
+        <div class="logo-name">Pesa<span>Cred</span></div>
+        <div class="header-sub">Fintech Loan Management System · Screen Index</div>
+      </div>
+    </div>
+    <div class="header-badge">✅ 16 Screens Built</div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- Quick stats -->
+  <div class="quick-stats">
+    <div class="qs-card"><div class="qs-val" style="color:var(--green);">16</div><div class="qs-label">Screens Complete</div></div>
+    <div class="qs-card"><div class="qs-val">7</div><div class="qs-label">Auth + Onboarding</div></div>
+    <div class="qs-card"><div class="qs-val">6</div><div class="qs-label">Loan Flow</div></div>
+    <div class="qs-card"><div class="qs-val">1</div><div class="qs-label">Full Admin Panel</div></div>
+  </div>
+
+  <!-- Full user flow -->
+  <div class="flow-section">
+    <div class="flow-title">🗺️ Complete User Journey</div>
+    <div class="flow-steps">
+      <a class="flow-step" href="01-splash.html">1. Splash</a>
+      <span class="flow-arrow">→</span>
+      <a class="flow-step" href="02-welcome.html">2. Welcome / Login</a>
+      <span class="flow-arrow">→</span>
+      <a class="flow-step" href="03-otp-sent.html">3. OTP Sent</a>
+      <span class="flow-arrow">→</span>
+      <a class="flow-step" href="04-enter-otp.html">4. Enter OTP</a>
+      <span class="flow-arrow">→</span>
+      <a class="flow-step" href="05-dashboard.html">5. Dashboard</a>
+      <span class="flow-arrow">→</span>
+      <a class="flow-step" href="06-apply-loan.html">6. Apply Loan</a>
+      <span class="flow-arrow">→</span>
+      <a class="flow-step" href="07-confirm-loan.html">7. Confirm → Fee → STK → Approved</a>
+      <span class="flow-arrow">→</span>
+      <a class="flow-step" href="13-active-loan.html">8. Active Loan → Repay</a>
+      <span class="flow-arrow">→</span>
+      <a class="flow-step" href="17-loan-history.html">9. History</a>
+      <span class="flow-arrow">→</span>
+      <a class="flow-step" href="21-profile.html">10. Profile / KYC</a>
+    </div>
+  </div>
+
+  <!-- Auth screens -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#e8f5ec;">🔐</div>
+      <span class="section-title">Authentication Flow</span>
+      <span class="section-count">4 screens</span>
+    </div>
+    <div class="screen-grid">
+      <a class="screen-card" href="01-splash.html">
+        <div class="screen-card-top"><span class="screen-num">01</span><span class="screen-status status-done">Done</span></div>
+        <div class="screen-icon-wrap" style="background:#e8f5ec;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div>
+        <div class="screen-title">Splash Screen</div>
+        <div class="screen-file">01-splash.html</div>
+        <div class="screen-arrow">→</div>
+      </a>
+      <a class="screen-card" href="02-welcome.html">
+        <div class="screen-card-top"><span class="screen-num">02</span><span class="screen-status status-done">Done</span></div>
+        <div class="screen-icon-wrap" style="background:#e8f5ec;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        <div class="screen-title">Welcome / Login (Email)</div>
+        <div class="screen-file">02-welcome.html</div>
+        <div class="screen-arrow">→</div>
+      </a>
+      <a class="screen-card" href="03-otp-sent.html">
+        <div class="screen-card-top"><span class="screen-num">03</span><span class="screen-status status-done">Done</span></div>
+        <div class="screen-icon-wrap" style="background:#eff6ff;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        <div class="screen-title">OTP Sent (Email)</div>
+        <div class="screen-file">03-otp-sent.html</div>
+        <div class="screen-arrow">→</div>
+      </a>
+      <a class="screen-card" href="04-enter-otp.html">
+        <div class="screen-card-top"><span class="screen-num">04</span><span class="screen-status status-done">Done</span></div>
+        <div class="screen-icon-wrap" style="background:#f5f3ff;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="screen-title">Enter OTP (Verify)</div>
+        <div class="screen-file">04-enter-otp.html</div>
+        <div class="screen-arrow">→</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- User dashboard & loan flow -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#e8f5ec;">💰</div>
+      <span class="section-title">Dashboard &amp; Loan Flow</span>
+      <span class="section-count">7 screens</span>
+    </div>
+    <div class="screen-grid">
+      <a class="screen-card" href="05-dashboard.html">
+        <div class="screen-card-top"><span class="screen-num">05</span><span class="screen-status status-done">Done</span></div>
+        <div class="screen-icon-wrap" style="background:#e8f5ec;"><svg width="22" height="22" viewBox="0 0 24 24" fill="#1a8c3c"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+        <div class="screen-title">Home Dashboard</div>
+        <div class="screen-file">05-dashboard.html</div>
+        <div class="screen-arrow">→</div>
+      </a>
+      <a class="screen-card" href="06-apply-loan.html">
+        <div class="screen-card-top"><span class="screen-num">06</span><span class="screen-status status-done">Done</span></div>
+        <div class="screen-icon-wrap" style="background:#dcfce7;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        <div class="screen-title">Apply Loan (Slider)</div>
+        <div class="screen-file">06-apply-loan.html</div>
+        <div class="screen-arrow">→</div>
+      </a>
+      <a class="screen-card" href="07-confirm-loan.html">
+        <div class="screen-card-top"><span class="screen-num">07–12</span><span class="screen-status status-done">Done</span></div>
+        <div class="screen-icon-wrap" style="background:#fef3c7;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="17" r="1.5" fill="#d97706"/></svg></div>
+        <div class="screen-title">Confirm → Fee → STK → Processing → Paid → Approved</div>
+        <div class="screen-file">07-confirm-loan.html</div>
+        <div class="screen-arrow">→</div>
+      </a>
+      <a class="screen-card" href="13-active-loan.html">
+        <div class="screen-card-top"><span class="screen-num">13–14</span><span class="screen-status status-done">Done</span></div>
+        <div class="screen-icon-wrap" style="background:#e8f5ec;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2" stroke-linecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></div>
+        <div class="screen-title">Active Loan + Repay</div>
+        <div class="screen-file">13-active-loan.html</div>
+        <div class="screen-arrow">→</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- History, Referral, Profile -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fce7f3;">👤</div>
+      <span class="section-title">History, Referral &amp; Profile</span>
+      <span class="section-count">3 screens</span>
+    </div>
+    <div class="screen-grid">
+      <a class="screen-card" href="17-loan-history.html">
+        <div class="screen-card-top"><span class="screen-num">17–18</span><span class="screen-status status-done">Done</span></div>
+        <div class="screen-icon-wrap" style="background:#fef3c7;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div class="screen-title">Loan History</div>
+        <div class="screen-file">17-loan-history.html</div>
+        <div class="screen-arrow">→</div>
+      </a>
+      <a class="screen-card" href="17-loan-history.html#referral">
+        <div class="screen-card-top"><span class="screen-num">19–20</span><span class="screen-status status-done">Done</span></div>
+        <div class="screen-icon-wrap" style="background:#fce7f3;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+        <div class="screen-title">Refer &amp; Earn</div>
+        <div class="screen-file">17-loan-history.html</div>
+        <div class="screen-arrow">→</div>
+      </a>
+      <a class="screen-card" href="21-profile.html">
+        <div class="screen-card-top"><span class="screen-num">21–22</span><span class="screen-status status-done">Done</span></div>
+        <div class="screen-icon-wrap" style="background:#e8f5ec;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div class="screen-title">Profile + KYC</div>
+        <div class="screen-file">21-profile.html</div>
+        <div class="screen-arrow">→</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Admin panel -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#eff6ff;">🛠️</div>
+      <span class="section-title">Admin Panel</span>
+      <span class="section-count">7 modules</span>
+    </div>
+    <a class="admin-card" href="admin-panel.html">
+      <div class="admin-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </div>
+      <div style="flex:1;">
+        <div class="admin-title">Full Admin Dashboard</div>
+        <div class="admin-sub">Complete management panel — click to open</div>
+        <div class="admin-features">
+          <span class="admin-tag">📊 Dashboard</span>
+          <span class="admin-tag">👥 Users</span>
+          <span class="admin-tag">💳 Loans</span>
+          <span class="admin-tag">🔄 Repayments</span>
+          <span class="admin-tag">💰 Transactions</span>
+          <span class="admin-tag">🚨 Fraud Detection</span>
+          <span class="admin-tag">📋 Audit Logs</span>
+          <span class="admin-tag">⚙️ Settings</span>
+        </div>
+      </div>
+      <div style="font-size:24px;">→</div>
+    </a>
+  </div>
+
+  <!-- Next steps -->
+  <div style="background:var(--green-dark);border-radius:20px;padding:28px 28px;color:white;margin-bottom:32px;">
+    <div style="font-size:18px;font-weight:800;margin-bottom:8px;">🚀 Next Steps — Backend Integration</div>
+    <div style="font-size:14px;color:rgba(255,255,255,0.8);line-height:1.7;margin-bottom:20px;">All screens are complete and fully interactive. The next phase is wiring up the backend:</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+      <div style="background:rgba(255,255,255,0.1);border-radius:14px;padding:16px;">
+        <div style="font-size:20px;margin-bottom:8px;">🗄️</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px;">Database</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.7);">MySQL schema: users, loans, repayments, transactions, referrals, KYC, fraud_scores, audit_logs</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.1);border-radius:14px;padding:16px;">
+        <div style="font-size:20px;margin-bottom:8px;">⚙️</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px;">API (Node.js)</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.7);">REST endpoints: /auth/otp, /loans/apply, /payments/mpesa, /admin/*, fraud detection engine</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.1);border-radius:14px;padding:16px;">
+        <div style="font-size:20px;margin-bottom:8px;">🚀</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px;">Deployment</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.7);">Frontend: Netlify/Vercel · Backend: Railway/Render · DB: PlanetScale/RDS</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PesaCred – Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root { --green:#1a8c3c;--green-dark:#136b2e;--green-light:#e8f5ec;--white:#fff;--text-dark:#0d1f14;--text-mid:#3d5a47;--text-light:#7a9485;--border:#d4e8da;--bg:#f4faf6;--red:#ef4444; }
+  body { font-family:'Outfit',sans-serif; background:#e8ede9; display:flex; justify-content:center; align-items:center; min-height:100vh; }
+  .phone { width:390px; height:844px; background:var(--bg); border-radius:44px; box-shadow:0 32px 80px rgba(26,140,60,0.18),0 8px 24px rgba(0,0,0,0.10); overflow:hidden; position:relative; display:flex; flex-direction:column; }
+
+  .scroll { flex:1; overflow-y:auto; scrollbar-width:none; padding-bottom:80px; }
+  .scroll::-webkit-scrollbar { display:none; }
+
+  /* Profile hero */
+  .profile-hero { background:linear-gradient(155deg,var(--green-dark) 0%,var(--green) 70%); padding:54px 24px 48px; display:flex; flex-direction:column; align-items:center; gap:10px; position:relative; overflow:hidden; }
+  .profile-hero::before { content:''; position:absolute; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,0.06); top:-60px; right:-50px; }
+  .avatar-wrap { position:relative; }
+  .avatar-ring { width:84px; height:84px; border-radius:50%; background:rgba(255,255,255,0.2); border:3px solid rgba(255,255,255,0.6); display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:800; color:white; }
+  .avatar-edit { position:absolute; bottom:0; right:0; width:26px; height:26px; background:white; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.2); }
+  .profile-name { font-size:22px; font-weight:700; color:white; }
+  .profile-email { font-size:13px; color:rgba(255,255,255,0.75); }
+  .verified-chip { display:flex; align-items:center; gap:5px; background:rgba(255,255,255,0.15); border-radius:99px; padding:5px 14px; font-size:12px; font-weight:600; color:white; margin-top:2px; }
+
+  /* Credit score pill */
+  .credit-pill { display:flex; align-items:center; gap:16px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); border-radius:16px; padding:14px 20px; margin-top:8px; width:100%; }
+  .credit-score-num { font-size:28px; font-weight:800; color:white; line-height:1; }
+  .credit-label { font-size:12px; color:rgba(255,255,255,0.7); margin-bottom:4px; }
+  .credit-bar { height:4px; background:rgba(255,255,255,0.2); border-radius:99px; width:120px; overflow:hidden; }
+  .credit-fill { height:100%; background:white; border-radius:99px; width:68%; }
+
+  /* Floating card */
+  .floating-card { background:white; border-radius:20px; margin:-24px 16px 16px; padding:16px; box-shadow:0 8px 32px rgba(0,0,0,0.10); position:relative; z-index:2; display:flex; gap:0; }
+  .fc-stat { flex:1; text-align:center; padding:8px; }
+  .fc-stat:not(:last-child) { border-right:1px solid var(--border); }
+  .fc-val { font-size:20px; font-weight:800; color:var(--text-dark); }
+  .fc-label { font-size:11px; color:var(--text-light); margin-top:3px; }
+
+  /* Menu cards */
+  .menu-card { background:white; border-radius:20px; margin:0 16px 14px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.05); }
+  .menu-item { display:flex; align-items:center; gap:14px; padding:14px 16px; cursor:pointer; transition:background 0.15s; border:none; background:none; width:100%; text-align:left; font-family:'Outfit',sans-serif; }
+  .menu-item:hover { background:var(--bg); }
+  .menu-divider { height:1px; background:var(--border); margin:0 16px; }
+  .menu-icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .menu-text { flex:1; }
+  .menu-title { font-size:14px; font-weight:600; color:var(--text-dark); }
+  .menu-sub { font-size:12px; color:var(--text-light); margin-top:2px; }
+  .menu-arrow { color:var(--text-light); }
+  .menu-tag { font-size:11px; font-weight:600; padding:3px 8px; border-radius:6px; background:var(--green-light); color:var(--green); }
+
+  .logout-row { margin:0 16px 24px; }
+  .logout-btn { width:100%; background:#fee2e2; border:none; border-radius:16px; padding:16px; display:flex; align-items:center; justify-content:center; gap:10px; font-family:'Outfit',sans-serif; font-size:15px; font-weight:700; color:var(--red); cursor:pointer; transition:background 0.15s; }
+  .logout-btn:hover { background:#fecaca; }
+
+  /* Bottom nav */
+  .bottom-nav { height:72px; background:white; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-around; flex-shrink:0; padding:0 8px 8px; }
+  .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; padding:8px 4px 0; border:none; background:none; font-family:'Outfit',sans-serif; }
+  .nav-label { font-size:10px; font-weight:500; color:var(--text-light); }
+  .nav-dot { width:5px; height:5px; background:var(--green); border-radius:50%; }
+
+  /* Screen toggle */
+  .screen { display:none; flex:1; flex-direction:column; }
+  .screen.active { display:flex; }
+
+  /* KYC screen */
+  .kyc-nav { background:white; display:flex; align-items:center; padding:54px 20px 16px; gap:12px; border-bottom:1px solid var(--border); flex-shrink:0; }
+  .back-btn { width:38px; height:38px; border-radius:12px; background:var(--green-light); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .kyc-scroll { flex:1; overflow-y:auto; scrollbar-width:none; padding:20px 16px 80px; }
+  .kyc-scroll::-webkit-scrollbar { display:none; }
+
+  .kyc-status-banner { background:var(--green); border-radius:16px; padding:16px 20px; display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+  .kyc-status-icon { width:44px; height:44px; background:rgba(255,255,255,0.2); border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .kyc-status-text { color:white; }
+  .kyc-status-title { font-size:15px; font-weight:700; margin-bottom:3px; }
+  .kyc-status-sub { font-size:13px; opacity:0.85; }
+
+  .kyc-card { background:white; border-radius:20px; padding:20px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,0.05); }
+  .kyc-card-title { font-size:13px; font-weight:600; color:var(--text-light); text-transform:uppercase; letter-spacing:1px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; }
+  .kyc-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--green-light); }
+  .kyc-row:last-child { border-bottom:none; }
+  .kyc-row-label { font-size:13px; color:var(--text-light); }
+  .kyc-row-value { font-size:14px; font-weight:600; color:var(--text-dark); }
+
+  .id-doc-preview { background:var(--green-light); border-radius:14px; padding:16px; display:flex; align-items:center; gap:14px; margin-top:8px; }
+  .id-thumb { width:60px; height:42px; background:var(--green-dark); border-radius:8px; display:flex; align-items:center; justify-content:center; }
+  .id-info { flex:1; }
+  .id-name { font-size:14px; font-weight:600; color:var(--text-dark); }
+  .id-date { font-size:12px; color:var(--text-light); }
+  .id-verified { font-size:11px; font-weight:700; color:var(--green); background:white; padding:3px 10px; border-radius:99px; }
+
+  .update-btn { width:100%; height:48px; background:transparent; color:var(--green); border:2px solid var(--green); border-radius:14px; font-family:'Outfit',sans-serif; font-size:15px; font-weight:600; cursor:pointer; margin-top:8px; transition:all 0.15s; }
+  .update-btn:hover { background:var(--green); color:white; }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- SCREEN: Profile -->
+  <div class="screen active" id="screen-profile">
+    <div class="scroll">
+      <div class="profile-hero">
+        <div class="avatar-wrap">
+          <div class="avatar-ring">JM</div>
+          <div class="avatar-edit">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2.5" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </div>
+        </div>
+        <div class="profile-name">John Mwangi</div>
+        <div class="profile-email">youremail@gmail.com</div>
+        <div class="verified-chip">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          KYC Verified
+        </div>
+        <div class="credit-pill">
+          <div>
+            <div class="credit-label">Credit Score</div>
+            <div class="credit-score-num">720</div>
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:6px;">Good standing</div>
+            <div class="credit-bar"><div class="credit-fill"></div></div>
+          </div>
+          <div style="background:rgba(255,255,255,0.2);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;color:white;">GOOD</div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="floating-card">
+        <div class="fc-stat">
+          <div class="fc-val">KES 45K</div>
+          <div class="fc-label">Borrowed</div>
+        </div>
+        <div class="fc-stat">
+          <div class="fc-val">5</div>
+          <div class="fc-label">Total Loans</div>
+        </div>
+        <div class="fc-stat">
+          <div class="fc-val" style="color:var(--green);">92%</div>
+          <div class="fc-label">On-time Rate</div>
+        </div>
+      </div>
+
+      <!-- Personal -->
+      <div class="menu-card">
+        <button class="menu-item">
+          <div class="menu-icon" style="background:#e8f5ec;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="menu-text">
+            <div class="menu-title">Personal Information</div>
+            <div class="menu-sub">Name, DOB, ID number</div>
+          </div>
+          <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="menu-divider"></div>
+        <button class="menu-item" onclick="showKYC()">
+          <div class="menu-icon" style="background:#eff6ff;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+          </div>
+          <div class="menu-text">
+            <div class="menu-title">KYC Information</div>
+            <div class="menu-sub">Identity documents</div>
+          </div>
+          <span class="menu-tag">Verified</span>
+        </button>
+        <div class="menu-divider"></div>
+        <button class="menu-item">
+          <div class="menu-icon" style="background:#fef3c7;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          </div>
+          <div class="menu-text">
+            <div class="menu-title">Change Password</div>
+            <div class="menu-sub">Update your security credentials</div>
+          </div>
+          <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <!-- Activity -->
+      <div class="menu-card">
+        <button class="menu-item" onclick="window.location.href='17-loan-history.html'">
+          <div class="menu-icon" style="background:#e8f5ec;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          </div>
+          <div class="menu-text">
+            <div class="menu-title">Loan History</div>
+            <div class="menu-sub">5 loans · 4 completed</div>
+          </div>
+          <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="menu-divider"></div>
+        <button class="menu-item" onclick="window.location.href='17-loan-history.html#referral'">
+          <div class="menu-icon" style="background:#fce7f3;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <div class="menu-text">
+            <div class="menu-title">Refer &amp; Earn</div>
+            <div class="menu-sub">KES 1,000 earned · 5 referrals</div>
+          </div>
+          <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="menu-divider"></div>
+        <button class="menu-item">
+          <div class="menu-icon" style="background:#f0fdf4;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          </div>
+          <div class="menu-text">
+            <div class="menu-title">Notifications</div>
+            <div class="menu-sub">Manage alerts &amp; reminders</div>
+          </div>
+          <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <!-- Support -->
+      <div class="menu-card">
+        <button class="menu-item">
+          <div class="menu-icon" style="background:#f5f3ff;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div class="menu-text">
+            <div class="menu-title">Help &amp; Support</div>
+            <div class="menu-sub">FAQs, contact us</div>
+          </div>
+          <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="menu-divider"></div>
+        <button class="menu-item">
+          <div class="menu-icon" style="background:#f1f5f9;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="menu-text">
+            <div class="menu-title">About PesaCred</div>
+            <div class="menu-sub">Version 1.0.0</div>
+          </div>
+          <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <div class="logout-row">
+        <button class="logout-btn" onclick="handleLogout()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="window.location.href='05-dashboard.html'">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7a9485" stroke-width="2" stroke-linecap="round"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span class="nav-label">Home</span>
+      </button>
+      <button class="nav-item" onclick="window.location.href='17-loan-history.html'">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7a9485" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        <span class="nav-label">Loans</span>
+      </button>
+      <button class="nav-item" onclick="window.location.href='13-active-loan.html'">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7a9485" stroke-width="2" stroke-linecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+        <span class="nav-label">Repay</span>
+      </button>
+      <button class="nav-item" onclick="window.location.href='17-loan-history.html'">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7a9485" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span class="nav-label">History</span>
+      </button>
+      <button class="nav-item active">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#1a8c3c"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="nav-label" style="color:var(--green);">Profile</span>
+        <div class="nav-dot"></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- SCREEN: KYC -->
+  <div class="screen" id="screen-kyc">
+    <div class="kyc-nav">
+      <button class="back-btn" onclick="showProfile()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span style="font-size:17px;font-weight:700;color:var(--text-dark);">KYC Information</span>
+    </div>
+
+    <div class="kyc-scroll">
+      <div class="kyc-status-banner">
+        <div class="kyc-status-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="kyc-status-text">
+          <div class="kyc-status-title">KYC Verified ✓</div>
+          <div class="kyc-status-sub">Your identity has been verified on 10 May 2024</div>
+        </div>
+      </div>
+
+      <!-- Personal details -->
+      <div class="kyc-card">
+        <div class="kyc-card-title">
+          Personal Details
+          <span style="font-size:11px;font-weight:600;color:var(--green);background:var(--green-light);padding:3px 8px;border-radius:6px;">Verified</span>
+        </div>
+        <div class="kyc-row"><span class="kyc-row-label">Full Name</span><span class="kyc-row-value">John Mwangi</span></div>
+        <div class="kyc-row"><span class="kyc-row-label">Email</span><span class="kyc-row-value">youremail@gmail.com</span></div>
+        <div class="kyc-row"><span class="kyc-row-label">ID Number</span><span class="kyc-row-value">123456789</span></div>
+        <div class="kyc-row"><span class="kyc-row-label">Date of Birth</span><span class="kyc-row-value">12/05/1995</span></div>
+      </div>
+
+      <!-- ID document -->
+      <div class="kyc-card">
+        <div class="kyc-card-title">
+          ID Document
+          <span style="font-size:11px;font-weight:600;color:var(--green);background:var(--green-light);padding:3px 8px;border-radius:6px;">Verified</span>
+        </div>
+        <div class="id-doc-preview">
+          <div class="id-thumb">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+          </div>
+          <div class="id-info">
+            <div class="id-name">National ID · Front</div>
+            <div class="id-date">Uploaded 10 May 2024</div>
+          </div>
+          <span class="id-verified">✓ Verified</span>
+        </div>
+        <div class="id-doc-preview" style="margin-top:8px;">
+          <div class="id-thumb">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+          </div>
+          <div class="id-info">
+            <div class="id-name">National ID · Back</div>
+            <div class="id-date">Uploaded 10 May 2024</div>
+          </div>
+          <span class="id-verified">✓ Verified</span>
+        </div>
+      </div>
+
+      <!-- Selfie -->
+      <div class="kyc-card">
+        <div class="kyc-card-title">
+          Selfie Verification
+          <span style="font-size:11px;font-weight:600;color:var(--green);background:var(--green-light);padding:3px 8px;border-radius:6px;">Verified</span>
+        </div>
+        <div style="background:var(--green-light);border-radius:14px;padding:20px;text-align:center;">
+          <div style="width:70px;height:70px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:26px;font-weight:800;color:white;">JM</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text-dark);">Selfie verified against ID</div>
+          <div style="font-size:12px;color:var(--text-light);margin-top:4px;">Verified on 10 May 2024</div>
+        </div>
+      </div>
+
+      <button class="update-btn">Update KYC</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showKYC() {
+  document.getElementById('screen-profile').classList.remove('active');
+  document.getElementById('screen-kyc').classList.add('active');
+}
+function showProfile() {
+  document.getElementById('screen-kyc').classList.remove('active');
+  document.getElementById('screen-profile').classList.add('active');
+}
+function handleLogout() {
+  if (confirm('Are you sure you want to logout?')) {
+    sessionStorage.clear();
+    window.location.href = '02-welcome.html';
+  }
+}
+</script>
+</body>
+</html>

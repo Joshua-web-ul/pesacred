@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PesaCred</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --green: #1a8c3c;
+    --green-dark: #136b2e;
+    --green-light: #e8f5ec;
+    --green-mid: #2db558;
+    --gold: #f0b429;
+    --white: #ffffff;
+    --text-dark: #0d1f14;
+    --text-mid: #3d5a47;
+    --text-light: #7a9485;
+    --bg: #f4faf6;
+  }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--white);
+    border-radius: 44px;
+    box-shadow: 0 32px 80px rgba(26,140,60,0.18), 0 8px 24px rgba(0,0,0,0.10);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Animated background */
+  .bg-circles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .bg-circles::before {
+    content: '';
+    position: absolute;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(26,140,60,0.10) 0%, transparent 70%);
+    top: -80px; left: -80px;
+    animation: pulse 3s ease-in-out infinite;
+  }
+  .bg-circles::after {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(45,181,88,0.08) 0%, transparent 70%);
+    bottom: -60px; right: -40px;
+    animation: pulse 3s ease-in-out infinite 1.5s;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.1); opacity: 1; }
+  }
+
+  /* Logo area */
+  .splash-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    animation: fadeUp 0.8s ease forwards;
+    z-index: 2;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .logo-ring {
+    width: 120px; height: 120px;
+    border-radius: 36px;
+    background: linear-gradient(145deg, #1a8c3c, #2db558);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 12px 40px rgba(26,140,60,0.35), 0 4px 12px rgba(26,140,60,0.2);
+    margin-bottom: 28px;
+    position: relative;
+    animation: logoFloat 3s ease-in-out infinite 0.8s;
+  }
+
+  @keyframes logoFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .logo-ring svg {
+    width: 72px; height: 72px;
+  }
+
+  .brand-name {
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--text-dark);
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+  }
+  .brand-name span {
+    color: var(--green);
+  }
+
+  .brand-tagline {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-light);
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+  }
+
+  /* Progress dots */
+  .splash-footer {
+    position: absolute;
+    bottom: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    z-index: 2;
+  }
+
+  .loading-bar {
+    width: 120px;
+    height: 3px;
+    background: var(--green-light);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .loading-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 99px;
+    animation: load 2.5s ease forwards;
+  }
+  @keyframes load {
+    from { width: 0%; }
+    to   { width: 100%; }
+  }
+
+  .version {
+    font-size: 12px;
+    color: var(--text-light);
+    font-weight: 400;
+  }
+
+  /* Status bar */
+  .status-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 54px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 28px 8px;
+    z-index: 10;
+  }
+  .status-time {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+  .status-icons {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .status-icons svg {
+    width: 16px; height: 16px;
+    color: var(--text-dark);
+  }
+
+  /* Home indicator */
+  .home-indicator {
+    position: absolute;
+    bottom: 10px;
+    width: 120px; height: 5px;
+    background: rgba(0,0,0,0.15);
+    border-radius: 99px;
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </div>
+  </div>
+
+  <!-- Background -->
+  <div class="bg-circles"></div>
+
+  <!-- Main Content -->
+  <div class="splash-content">
+    <div class="logo-ring">
+      <!-- P letter mark with leaf accent -->
+      <svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <text x="10" y="52" font-family="Outfit,sans-serif" font-size="52" font-weight="800" fill="white">P</text>
+        <!-- Leaf accent -->
+        <path d="M44 18 C52 14, 60 22, 54 32 C50 38, 42 36, 40 28 C38 22, 40 18, 44 18Z" fill="rgba(255,255,255,0.5)"/>
+        <path d="M44 18 L50 30" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="brand-name">Pesa<span>Cred</span></div>
+    <div class="brand-tagline">Fast Credit. Real Trust.</div>
+  </div>
+
+  <!-- Footer -->
+  <div class="splash-footer">
+    <div class="loading-bar">
+      <div class="loading-fill"></div>
+    </div>
+    <div class="version">v1.0.0</div>
+  </div>
+
+  <div class="home-indicator"></div>
+</div>
+
+<script>
+  // Auto-navigate after load (demo: just logs)
+  setTimeout(() => {
+    // In real app: window.location.href = '02-welcome.html';
+    console.log('Navigate to Welcome screen');
+  }, 3000);
+</script>
+</body>
+</html>

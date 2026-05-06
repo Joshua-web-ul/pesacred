@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PesaCred – Apply Loan</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --green: #1a8c3c; --green-dark: #136b2e; --green-light: #e8f5ec;
+    --green-mid: #2db558; --white: #fff; --text-dark: #0d1f14;
+    --text-mid: #3d5a47; --text-light: #7a9485; --border: #d4e8da; --bg: #f4faf6;
+  }
+  body { font-family: 'Outfit', sans-serif; background: #e8ede9; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+  .phone { width: 390px; height: 844px; background: var(--bg); border-radius: 44px; box-shadow: 0 32px 80px rgba(26,140,60,0.18), 0 8px 24px rgba(0,0,0,0.10); overflow: hidden; position: relative; display: flex; flex-direction: column; }
+
+  .status-bar { height: 54px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 24px 10px; flex-shrink: 0; background: white; }
+  .status-time { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+
+  .nav-bar { background: white; display: flex; align-items: center; padding: 4px 20px 16px; gap: 12px; border-bottom: 1px solid var(--border); }
+  .back-btn { width: 38px; height: 38px; border-radius: 12px; background: var(--green-light); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .nav-title { font-size: 17px; font-weight: 700; color: var(--text-dark); }
+
+  .scroll-area { flex: 1; overflow-y: auto; scrollbar-width: none; padding: 20px 20px 100px; }
+  .scroll-area::-webkit-scrollbar { display: none; }
+
+  /* Amount card */
+  .amount-card { background: white; border-radius: 20px; padding: 24px 20px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .card-label { font-size: 13px; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+
+  .amount-display { text-align: center; margin-bottom: 24px; }
+  .amount-currency { font-size: 16px; font-weight: 600; color: var(--text-light); }
+  .amount-value { font-size: 48px; font-weight: 800; color: var(--text-dark); letter-spacing: -2px; line-height: 1; }
+
+  /* Custom slider */
+  .slider-wrap { position: relative; margin-bottom: 12px; }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 6px; border-radius: 99px;
+    background: linear-gradient(to right, var(--green) 0%, var(--green) var(--pct, 19%), var(--border) var(--pct, 19%), var(--border) 100%);
+    outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: white; border: 3px solid var(--green);
+    box-shadow: 0 2px 8px rgba(26,140,60,0.3);
+    cursor: pointer; transition: transform 0.1s;
+  }
+  input[type=range]::-webkit-slider-thumb:active { transform: scale(1.2); }
+  .slider-labels { display: flex; justify-content: space-between; }
+  .slider-labels span { font-size: 12px; color: var(--text-light); }
+
+  /* Term selector */
+  .term-card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .term-row { display: flex; gap: 10px; }
+  .term-btn {
+    flex: 1; height: 44px; border-radius: 12px;
+    border: 2px solid var(--border); background: white;
+    font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 600;
+    color: var(--text-mid); cursor: pointer; transition: all 0.2s;
+  }
+  .term-btn.active { border-color: var(--green); background: var(--green); color: white; box-shadow: 0 4px 14px rgba(26,140,60,0.3); }
+  .term-btn:hover:not(.active) { border-color: var(--green); color: var(--green); }
+
+  /* Loan summary */
+  .summary-card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--green-light); }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-label { font-size: 14px; color: var(--text-mid); }
+  .summary-value { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+  .summary-value.highlight { color: var(--green); font-size: 15px; }
+  .summary-value.total { color: var(--text-dark); font-size: 15px; font-weight: 700; }
+
+  /* Warning */
+  .fee-warning { background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 14px; padding: 14px 16px; display: flex; gap: 10px; align-items: flex-start; margin-bottom: 16px; }
+  .fee-warning-text { font-size: 13px; color: #92400e; line-height: 1.5; }
+
+  /* Bottom CTA */
+  .bottom-cta {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: white; padding: 16px 20px 28px;
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -8px 24px rgba(0,0,0,0.08);
+  }
+  .btn-primary {
+    width: 100%; height: 54px;
+    background: linear-gradient(135deg, var(--green-dark), var(--green));
+    color: white; border: none; border-radius: 16px;
+    font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 600;
+    cursor: pointer; box-shadow: 0 6px 24px rgba(26,140,60,0.35);
+    transition: transform 0.15s;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#0d1f14"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#0d1f14"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="back-btn" onclick="window.location.href='05-dashboard.html'">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a8c3c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <span class="nav-title">Apply for Loan</span>
+  </div>
+
+  <div class="scroll-area">
+    <!-- Amount -->
+    <div class="amount-card">
+      <p class="card-label">Select Loan Amount</p>
+      <div class="amount-display">
+        <span class="amount-currency">KES </span>
+        <span class="amount-value" id="amountDisplay">10,000</span>
+      </div>
+      <div class="slider-wrap">
+        <input type="range" id="loanSlider" min="100" max="50000" step="500" value="10000" oninput="updateAmount(this.value)">
+      </div>
+      <div class="slider-labels">
+        <span>KES 100</span>
+        <span>KES 50,000</span>
+      </div>
+    </div>
+
+    <!-- Term -->
+    <div class="term-card">
+      <p class="card-label">Select Loan Term</p>
+      <div class="term-row">
+        <button class="term-btn active" onclick="selectTerm(7, this)">7 Days</button>
+        <button class="term-btn" onclick="selectTerm(14, this)">14 Days</button>
+        <button class="term-btn" onclick="selectTerm(30, this)">30 Days</button>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-card">
+      <p class="card-label">Loan Summary</p>
+      <div class="summary-row">
+        <span class="summary-label">Loan Amount</span>
+        <span class="summary-value" id="sumLoan">KES 10,000</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Processing Fee (5%)</span>
+        <span class="summary-value" id="sumFee">KES 500</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">You Will Receive</span>
+        <span class="summary-value highlight" id="sumReceive">KES 9,500</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Total Repayment</span>
+        <span class="summary-value total" id="sumTotal">KES 10,500</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Repayment Date</span>
+        <span class="summary-value" id="sumDate">24 May 2024</span>
+      </div>
+    </div>
+
+    <!-- Warning -->
+    <div class="fee-warning">
+      <span style="font-size:20px;flex-shrink:0;margin-top:1px;">⚠️</span>
+      <div class="fee-warning-text">A processing fee of <strong>5%</strong> will be charged upfront. This fee is <strong>non-refundable</strong>.</div>
+    </div>
+  </div>
+
+  <!-- Bottom CTA -->
+  <div class="bottom-cta">
+    <button class="btn-primary" onclick="proceedToConfirm()">Continue</button>
+  </div>
+</div>
+
+<script>
+let loanAmount = 10000;
+let loanTerm = 7;
+const FEE_RATE = 0.05;
+const INTEREST_RATE = 0.05; // 5% interest
+
+function fmt(n) { return n.toLocaleString('en-KE'); }
+
+function updateAmount(val) {
+  loanAmount = parseInt(val);
+  const pct = ((loanAmount - 100) / (50000 - 100)) * 100;
+  document.getElementById('loanSlider').style.setProperty('--pct', pct + '%');
+  document.getElementById('amountDisplay').textContent = fmt(loanAmount);
+  recalculate();
+}
+
+function selectTerm(days, btn) {
+  loanTerm = days;
+  document.querySelectorAll('.term-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  recalculate();
+}
+
+function recalculate() {
+  const fee = Math.round(loanAmount * FEE_RATE);
+  const interest = Math.round(loanAmount * INTEREST_RATE);
+  const receive = loanAmount - fee;
+  const total = loanAmount + interest;
+
+  document.getElementById('sumLoan').textContent = 'KES ' + fmt(loanAmount);
+  document.getElementById('sumFee').textContent = 'KES ' + fmt(fee);
+  document.getElementById('sumReceive').textContent = 'KES ' + fmt(receive);
+  document.getElementById('sumTotal').textContent = 'KES ' + fmt(total);
+
+  // Repayment date
+  const d = new Date();
+  d.setDate(d.getDate() + loanTerm);
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('sumDate').textContent = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+
+  // Update slider fill
+  const pct = ((loanAmount - 100) / (50000 - 100)) * 100;
+  document.getElementById('loanSlider').style.setProperty('--pct', pct + '%');
+}
+
+function proceedToConfirm() {
+  const data = {
+    amount: loanAmount,
+    term: loanTerm,
+    fee: Math.round(loanAmount * FEE_RATE),
+    receive: loanAmount - Math.round(loanAmount * FEE_RATE),
+    total: loanAmount + Math.round(loanAmount * INTEREST_RATE)
+  };
+  sessionStorage.setItem('pesacred_loan', JSON.stringify(data));
+  window.location.href = '07-confirm-loan.html';
+}
+
+// Init slider fill
+recalculate();
+</script>
+</body>
+</html>
